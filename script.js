@@ -54,6 +54,9 @@ const LEVELS = [
 
 let currentLevelIndex = 0;
 let currentLevel = LEVELS[currentLevelIndex];
+const LEVEL_COMPLETION_SCORE = 1000;
+const scoredLevels = new Set();
+let score = 0;
 let MAP = currentLevel.map;
 let START = currentLevel.start;
 let SHARD_STARTS = currentLevel.shards;
@@ -89,6 +92,8 @@ const levelLabel = document.querySelector("#level-label");
 const completionEyebrow = document.querySelector("#completion-eyebrow");
 const completionTitle = document.querySelector("#completion-title");
 const completionMessage = document.querySelector("#completion-message");
+const completionScore = document.querySelector("#completion-score");
+const scoreValue = document.querySelector("#score-value");
 
 let player;
 let velocity;
@@ -234,6 +239,7 @@ function render() {
 
   shardCount.innerHTML = `${shardsCollected} <span>/ ${SHARD_STARTS.length}</span>`;
   moveCount.textContent = String(moves);
+  scoreValue.textContent = score.toLocaleString();
   gravityLabel.textContent = GRAVITY_DIRECTIONS[gravityIndex].name;
   gravityArrow.textContent = GRAVITY_DIRECTIONS[gravityIndex].arrow;
   boardHint.textContent = lost
@@ -281,6 +287,7 @@ function hitHazard() {
   completionEyebrow.textContent = "HAZARD HIT";
   completionTitle.textContent = `Level ${String(currentLevelIndex + 1).padStart(2, "0")} failed.`;
   completionMessage.textContent = "Your ball touched a hazard. Restart and find a safer path.";
+  completionScore.textContent = `No points this time · Total score: ${score.toLocaleString()}`;
   completionAction.innerHTML = `Retry Level ${String(currentLevelIndex + 1).padStart(2, "0")} <span>↻</span>`;
   completionOverlay.hidden = false;
   completionAction.focus();
@@ -295,10 +302,18 @@ function checkWin() {
     won = true;
     velocity.x = 0;
     velocity.y = 0;
+    const earnedBonus = !scoredLevels.has(currentLevelIndex);
+    if (earnedBonus) {
+      scoredLevels.add(currentLevelIndex);
+      score += LEVEL_COMPLETION_SCORE;
+    }
     statusMessage.textContent = `Level ${String(currentLevelIndex + 1).padStart(2, "0")} complete!`;
     completionEyebrow.textContent = currentLevel.completionEyebrow;
     completionTitle.textContent = `Level ${String(currentLevelIndex + 1).padStart(2, "0")} complete.`;
     completionMessage.textContent = "You collected every shard and reached the portal.";
+    completionScore.textContent = earnedBonus
+      ? `+${LEVEL_COMPLETION_SCORE.toLocaleString()} points · Total score: ${score.toLocaleString()}`
+      : `Level bonus already earned · Total score: ${score.toLocaleString()}`;
     const hasNextLevel = currentLevelIndex + 1 < LEVELS.length;
     completionAction.innerHTML = hasNextLevel
       ? `Continue to Level ${String(currentLevelIndex + 2).padStart(2, "0")} <span>→</span>`
