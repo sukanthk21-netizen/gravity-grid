@@ -86,6 +86,7 @@ const statusMessage = document.querySelector("#status-message");
 const boardHint = document.querySelector("#board-hint");
 const completionOverlay = document.querySelector("#completion-overlay");
 const completionAction = document.querySelector("#completion-action");
+const completionRestartButton = document.querySelector("#completion-restart-button");
 const levelEyebrow = document.querySelector("#level-eyebrow");
 const levelTitleMain = document.querySelector("#level-title-main");
 const levelTitleAccent = document.querySelector("#level-title-accent");
@@ -515,6 +516,7 @@ window.addEventListener("blur", () => heldInputs.clear());
 
 document.querySelector("#shift-button").addEventListener("click", cycleGravity);
 document.querySelector("#reset-button").addEventListener("click", restartRun);
+completionRestartButton.addEventListener("click", restartRun);
 completionAction.addEventListener("click", () => {
   if (lost) resetGame();
   else if (currentLevelIndex + 1 < LEVELS.length) loadLevel(currentLevelIndex + 1);

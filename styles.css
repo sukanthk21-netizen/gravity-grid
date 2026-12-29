@@ -370,6 +370,7 @@ footer span:first-child { color: #7b86a0; }
 .completion-card h2 { margin: 0; font-size: 27px; letter-spacing: -.04em; }
 .completion-card > p:not(.eyebrow) { margin: 12px 0 21px; color: #a4aec5; font-size: 13px; line-height: 1.6; }
 .completion-card > p.completion-score { margin: -7px 0 18px; color: var(--cyan); font-family: "DM Mono", Consolas, monospace; font-size: 11px; }
+.completion-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .replay-button {
   padding: 11px 17px;
   border: 1px solid rgba(102, 230, 219, .55);
@@ -380,6 +381,15 @@ footer span:first-child { color: #7b86a0; }
 }
 .replay-button:hover { border-color: var(--cyan); background: rgba(41, 103, 107, .34); }
 .replay-button span { margin-left: 8px; color: var(--cyan); }
+.restart-run-button {
+  padding: 11px 14px;
+  border: 1px solid #303a53;
+  border-radius: 7px;
+  background: rgba(18, 24, 39, .9);
+  color: #c3cbe0;
+  cursor: pointer;
+}
+.restart-run-button:hover { border-color: var(--cyan); color: var(--cyan); }
 
 @media (max-width: 850px) {
   body { overflow: auto; }
