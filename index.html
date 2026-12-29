@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090d18">
-  <title>Gravity Grid</title>
+  <meta name="theme-color" content="#080b13">
+  <title>Gravity Grid — Sector 01</title>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
@@ -15,48 +15,23 @@
         <span class="brand-mark" aria-hidden="true">✦</span>
         <span>GRAVITY<span class="brand-accent">GRID</span></span>
       </a>
-      <button class="reset-button" id="reset-button" type="button">↻ <span>Restart</span></button>
+      <div class="topbar-right">
+        <span class="live-status"><span class="live-dot"></span> ARENA LIVE</span>
+        <button class="reset-button" id="reset-button" type="button" aria-label="Restart game">↻ <span>Restart</span></button>
+      </div>
     </header>
 
-    <section class="game-layout" aria-label="Gravity Grid game">
-      <div class="game-intro">
-        <p class="eyebrow">A LITTLE SHIFT CHANGES EVERYTHING</p>
-        <h1>Find your<br><span>center of gravity.</span></h1>
-        <p class="intro-copy">Gather all three energy shards, then make your way to the portal. The grid pulls you in the direction of your active gravity.</p>
-
-        <div class="stats" aria-live="polite">
-          <div class="stat-card">
-            <span class="stat-label">ENERGY SHARDS</span>
-            <strong id="shard-count">0 <span>/ 3</span></strong>
-          </div>
-          <div class="stat-card">
-            <span class="stat-label">MOVES</span>
-            <strong id="move-count">0</strong>
-          </div>
-        </div>
-
-        <div class="gravity-card">
-          <div>
-            <span class="stat-label">CURRENT GRAVITY</span>
-            <strong id="gravity-label">Down</strong>
-          </div>
-          <span class="gravity-arrow" id="gravity-arrow" aria-hidden="true">↓</span>
-          <button class="shift-button" id="shift-button" type="button" aria-label="Shift gravity">SHIFT <span>↻</span></button>
-        </div>
-
-        <p class="status-message" id="status-message" role="status">Use the arrow keys to move. Press Space to shift gravity.</p>
-
-        <div class="how-to-play">
-          <h2>HOW TO PLAY</h2>
-          <p><span class="key-hint">↑ ↓ ← →</span> Move one tile</p>
-          <p><span class="key-hint">SPACE</span> Rotate gravity</p>
-          <p>Gravity pulls you until a wall stops you.</p>
-        </div>
+    <section class="arena-stage" aria-label="Gravity Grid game arena">
+      <div class="arena-copy">
+        <p class="eyebrow">SECTOR 01 <span>/</span> GRAVITY TRIAL</p>
+        <h1>Shift the<br><span>whole arena.</span></h1>
+        <p class="intro-copy">Collect every energy shard. Change gravity to find your path to the portal.</p>
+        <p class="status-message" id="status-message" role="status">Move with WASD or arrow keys. Press Space to shift gravity.</p>
       </div>
 
       <div class="board-wrap">
         <div class="board-heading">
-          <span><span class="live-dot"></span> SECTOR 01</span>
+          <span><span class="live-dot"></span> GRID / 09 × 09</span>
           <span id="board-hint">COLLECT THE SHARDS</span>
         </div>
         <div id="game-board" class="game-board" role="grid" aria-label="Game board"></div>
@@ -74,8 +49,29 @@
           <span><span class="legend-dot portal-dot"></span> PORTAL</span>
         </div>
       </div>
+
+      <aside class="arena-hud" aria-label="Game status">
+        <div class="hud-card">
+          <span class="stat-label">ENERGY SHARDS</span>
+          <strong id="shard-count">0 <span>/ 3</span></strong>
+        </div>
+        <div class="hud-card">
+          <span class="stat-label">MOVES</span>
+          <strong id="move-count">0</strong>
+        </div>
+        <div class="gravity-card">
+          <div>
+            <span class="stat-label">GRAVITY</span>
+            <strong id="gravity-label">Down</strong>
+          </div>
+          <span class="gravity-arrow" id="gravity-arrow" aria-hidden="true">↓</span>
+          <button class="shift-button" id="shift-button" type="button" aria-label="Shift gravity">SHIFT <span>↻</span></button>
+        </div>
+        <p class="control-hint"><span>ARROWS / WASD</span> MOVE<br><span>SPACE</span> SHIFT GRAVITY</p>
+      </aside>
     </section>
-    <footer>KEEP MOVING. KEEP SHIFTING.</footer>
+
+    <footer><span>GRAVITY GRID</span><span>KEEP MOVING. KEEP SHIFTING.</span></footer>
   </main>
 </body>
 </html>
