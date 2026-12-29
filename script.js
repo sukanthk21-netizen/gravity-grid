@@ -20,7 +20,11 @@ const GRAVITY_DIRECTIONS = [
   { name: "Up", arrow: "↑", x: 0, y: -1 },
   { name: "Right", arrow: "→", x: 1, y: 0 }
 ];
-const GRAVITY_INTERVAL = 320;
+const BALL_RADIUS = 0.28;
+const GRAVITY_ACCELERATION = 8;
+const STEERING_ACCELERATION = 18;
+const MAX_SPEED = 3.2;
+const DRAG = 2.2;
 
 const board = document.querySelector("#game-board");
 const shardCount = document.querySelector("#shard-count");
@@ -31,21 +35,63 @@ const statusMessage = document.querySelector("#status-message");
 const boardHint = document.querySelector("#board-hint");
 
 let player;
+let velocity;
+let heldInputs;
 let shards;
 let gravityIndex;
 let moves;
 let won;
+let previousFrameTime;
 
 function isWall(x, y) {
   return x < 0 || y < 0 || x >= SIZE || y >= SIZE || MAP[y][x] === "#";
 }
 
-function collectShard() {
-  const shard = shards.find(item => !item.collected && item.x === player.x && item.y === player.y);
-  if (shard) {
-    shard.collected = true;
-    statusMessage.textContent = "Energy shard secured. Keep going!";
+function isPositionBlocked(x, y) {
+  const minX = Math.floor(x - BALL_RADIUS + 0.5);
+  const maxX = Math.floor(x + BALL_RADIUS + 0.5);
+  const minY = Math.floor(y - BALL_RADIUS + 0.5);
+  const maxY = Math.floor(y + BALL_RADIUS + 0.5);
+
+  for (let tileY = minY; tileY <= maxY; tileY += 1) {
+    for (let tileX = minX; tileX <= maxX; tileX += 1) {
+      if (isWall(tileX, tileY)) return true;
+    }
   }
+  return false;
+}
+
+function collectShards() {
+  let collectedAny = false;
+  for (const shard of shards) {
+    if (shard.collected) continue;
+    const distance = Math.hypot(player.x - shard.x, player.y - shard.y);
+    if (distance <= BALL_RADIUS + 0.13) {
+      shard.collected = true;
+      collectedAny = true;
+      statusMessage.textContent = "Energy shard secured. Keep going!";
+    }
+  }
+  return collectedAny;
+}
+
+function updateBallPosition() {
+  const ball = board.querySelector(".player-ball");
+  const firstTile = board.querySelector(".tile");
+  if (!ball || !firstTile) return;
+
+  const boardRect = board.getBoundingClientRect();
+  const tileRect = firstTile.getBoundingClientRect();
+  const gapX = Number.parseFloat(getComputedStyle(board).columnGap) || 0;
+  const gapY = Number.parseFloat(getComputedStyle(board).rowGap) || 0;
+  const centerX = tileRect.left - boardRect.left + tileRect.width / 2 + player.x * (tileRect.width + gapX);
+  const centerY = tileRect.top - boardRect.top + tileRect.height / 2 + player.y * (tileRect.height + gapY);
+  const diameter = Math.min(tileRect.width, tileRect.height) * 0.64;
+
+  ball.style.width = `${diameter}px`;
+  ball.style.height = `${diameter}px`;
+  ball.style.left = `${centerX}px`;
+  ball.style.top = `${centerY}px`;
 }
 
 function render() {
@@ -62,12 +108,6 @@ function render() {
       if (MAP[y][x] === "#") {
         tile.classList.add("wall");
         tile.setAttribute("aria-label", "Wall");
-      } else if (player.x === x && player.y === y) {
-        tile.classList.add("player");
-        tile.setAttribute("aria-label", START.x === x && START.y === y ? "Player ball at starting position" : "Player ball");
-        const icon = document.createElement("span");
-        icon.className = "player-icon";
-        tile.append(icon);
       } else if (PORTAL.x === x && PORTAL.y === y) {
         tile.classList.add("portal");
         if (shardsCollected < SHARD_STARTS.length) tile.classList.add("locked");
@@ -90,68 +130,114 @@ function render() {
     }
   }
 
+  const ball = document.createElement("span");
+  ball.className = "player-ball";
+  ball.setAttribute("role", "img");
+  ball.setAttribute("aria-label", "Player ball");
+  board.append(ball);
+
   shardCount.innerHTML = `${shardsCollected} <span>/ ${SHARD_STARTS.length}</span>`;
   moveCount.textContent = String(moves);
   gravityLabel.textContent = GRAVITY_DIRECTIONS[gravityIndex].name;
   gravityArrow.textContent = GRAVITY_DIRECTIONS[gravityIndex].arrow;
   boardHint.textContent = won ? "GOAL REACHED" : shardsCollected === SHARD_STARTS.length ? "GOAL OPEN — REACH PORTAL" : "GOAL: COLLECT 3 SHARDS";
   board.classList.toggle("won", won);
+  updateBallPosition();
 }
 
-function attemptMove(dx, dy) {
-  if (won) return;
-  const nextX = player.x + dx;
-  const nextY = player.y + dy;
-  if (isWall(nextX, nextY)) return;
-
-  player.x = nextX;
-  player.y = nextY;
-  moves += 1;
-  collectShard();
-  checkWin();
-  render();
-}
-
-function applyGravity() {
-  if (won) return;
-  const gravity = GRAVITY_DIRECTIONS[gravityIndex];
-  if (isWall(player.x + gravity.x, player.y + gravity.y)) return;
-  player.x += gravity.x;
-  player.y += gravity.y;
-  collectShard();
-  checkWin();
-  render();
-}
-
-function switchGravity() {
-  if (won) return;
-  setGravity((gravityIndex + 1) % GRAVITY_DIRECTIONS.length);
+function checkWin() {
+  const allCollected = shards.every(shard => shard.collected);
+  const distanceToPortal = Math.hypot(player.x - PORTAL.x, player.y - PORTAL.y);
+  if (allCollected && distanceToPortal <= BALL_RADIUS + 0.15) {
+    won = true;
+    velocity.x = 0;
+    velocity.y = 0;
+    statusMessage.textContent = "Goal reached! Sector complete.";
+    return true;
+  }
+  if (!allCollected && distanceToPortal <= BALL_RADIUS + 0.15) {
+    statusMessage.textContent = "The portal needs all three energy shards.";
+  }
+  return false;
 }
 
 function setGravity(directionIndex) {
   if (won) return;
-  if (gravityIndex === directionIndex) {
-    statusMessage.textContent = `Gravity is already ${GRAVITY_DIRECTIONS[gravityIndex].name.toLowerCase()}.`;
-    return;
-  }
+  if (gravityIndex === directionIndex) return;
   gravityIndex = directionIndex;
   moves += 1;
   statusMessage.textContent = `Gravity set to ${GRAVITY_DIRECTIONS[gravityIndex].name.toLowerCase()}.`;
   render();
 }
 
-function checkWin() {
-  const allCollected = shards.every(shard => shard.collected);
-  if (allCollected && player.x === PORTAL.x && player.y === PORTAL.y) {
-    won = true;
-    statusMessage.textContent = "Goal reached! Sector complete.";
-  } else if (player.x === PORTAL.x && player.y === PORTAL.y && !allCollected) {
-    statusMessage.textContent = "The portal needs all three energy shards.";
+function cycleGravity() {
+  setGravity((gravityIndex + 1) % GRAVITY_DIRECTIONS.length);
+}
+
+function addMove() {
+  moves += 1;
+  moveCount.textContent = String(moves);
+}
+
+function getSteeringInput() {
+  const x = Number(heldInputs.has("d") || heldInputs.has("right"))
+    - Number(heldInputs.has("a") || heldInputs.has("left"));
+  const y = Number(heldInputs.has("s") || heldInputs.has("down"))
+    - Number(heldInputs.has("w") || heldInputs.has("up"));
+  const length = Math.hypot(x, y);
+  return length > 1 ? { x: x / length, y: y / length } : { x, y };
+}
+
+function updatePhysics(deltaTime) {
+  if (won) return;
+
+  const gravity = GRAVITY_DIRECTIONS[gravityIndex];
+  const input = getSteeringInput();
+  velocity.x += (gravity.x * GRAVITY_ACCELERATION + input.x * STEERING_ACCELERATION) * deltaTime;
+  velocity.y += (gravity.y * GRAVITY_ACCELERATION + input.y * STEERING_ACCELERATION) * deltaTime;
+  velocity.x *= Math.exp(-DRAG * deltaTime);
+  velocity.y *= Math.exp(-DRAG * deltaTime);
+
+  const speed = Math.hypot(velocity.x, velocity.y);
+  if (speed > MAX_SPEED) {
+    velocity.x = velocity.x / speed * MAX_SPEED;
+    velocity.y = velocity.y / speed * MAX_SPEED;
   }
+
+  const maxStep = 0.12;
+  const steps = Math.max(1, Math.ceil(Math.max(Math.abs(velocity.x), Math.abs(velocity.y)) * deltaTime / maxStep));
+  const stepTime = deltaTime / steps;
+  let collected = false;
+
+  for (let step = 0; step < steps; step += 1) {
+    const nextX = player.x + velocity.x * stepTime;
+    if (isPositionBlocked(nextX, player.y)) velocity.x = 0;
+    else player.x = nextX;
+
+    const nextY = player.y + velocity.y * stepTime;
+    if (isPositionBlocked(player.x, nextY)) velocity.y = 0;
+    else player.y = nextY;
+
+    collected = collectShards() || collected;
+  }
+
+  const completed = checkWin();
+  if (collected || completed) render();
+  updateBallPosition();
+}
+
+function animate(timestamp) {
+  if (previousFrameTime === undefined) previousFrameTime = timestamp;
+  const deltaTime = Math.min((timestamp - previousFrameTime) / 1000, 0.05);
+  previousFrameTime = timestamp;
+  updatePhysics(deltaTime);
+  window.requestAnimationFrame(animate);
 }
 
 function resetGame() {
   player = { ...START };
+  velocity = { x: 0, y: 0 };
+  heldInputs.clear();
   shards = SHARD_STARTS.map(shard => ({ ...shard, collected: false }));
   gravityIndex = 0;
   moves = 0;
@@ -162,43 +248,52 @@ function resetGame() {
 
 document.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
-  const gravityKeys = {
-    arrowdown: 0,
-    arrowleft: 1,
-    arrowup: 2,
-    arrowright: 3
-  };
-  const movement = {
-    w: [0, -1],
-    s: [0, 1],
-    a: [-1, 0],
-    d: [1, 0]
-  }[key];
+  const gravityKeys = { arrowdown: 0, arrowleft: 1, arrowup: 2, arrowright: 3 };
 
   if (Object.prototype.hasOwnProperty.call(gravityKeys, key)) {
     event.preventDefault();
     setGravity(gravityKeys[key]);
-  } else if (movement) {
+  } else if (["w", "a", "s", "d"].includes(key)) {
     event.preventDefault();
-    attemptMove(movement[0], movement[1]);
+    if (!heldInputs.has(key)) addMove();
+    heldInputs.add(key);
   } else if (key === " " || key === "spacebar") {
     event.preventDefault();
-    switchGravity();
+    if (!event.repeat) cycleGravity();
   } else if (key === "r") {
     resetGame();
   }
 });
 
-document.querySelector("#shift-button").addEventListener("click", switchGravity);
+document.addEventListener("keyup", event => {
+  heldInputs.delete(event.key.toLowerCase());
+});
+window.addEventListener("blur", () => heldInputs.clear());
+
+document.querySelector("#shift-button").addEventListener("click", cycleGravity);
 document.querySelector("#reset-button").addEventListener("click", resetGame);
 document.querySelectorAll("[data-move]").forEach(button => {
-  button.addEventListener("click", () => {
-    const movement = {
-      up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0]
-    }[button.dataset.move];
-    attemptMove(movement[0], movement[1]);
+  const input = button.dataset.move;
+  const startInput = event => {
+    event.preventDefault();
+    if (!heldInputs.has(input)) addMove();
+    heldInputs.add(input);
+    if (button.setPointerCapture && event.pointerId !== undefined) button.setPointerCapture(event.pointerId);
+  };
+  const stopInput = () => heldInputs.delete(input);
+
+  button.addEventListener("pointerdown", startInput);
+  button.addEventListener("pointerup", stopInput);
+  button.addEventListener("pointercancel", stopInput);
+  button.addEventListener("lostpointercapture", stopInput);
+  button.addEventListener("click", event => {
+    if (event.detail !== 0) return;
+    startInput(event);
+    window.setTimeout(stopInput, 160);
   });
 });
 
+heldInputs = new Set();
 resetGame();
-window.setInterval(applyGravity, GRAVITY_INTERVAL);
+window.requestAnimationFrame(animate);
+window.addEventListener("resize", updateBallPosition);
