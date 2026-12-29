@@ -29,8 +29,8 @@ const LEVELS = [
     label: "LEVEL 02 / GRAVITY MAZE",
     titleMain: "Master the",
     titleAccent: "gravity maze.",
-    description: "Four shards are tucked behind narrow passages. Use each gravity direction to thread between the fixed walls and reach the lower portal.",
-    startStatus: "Level 02: Collect four shards. Watch the narrow passages.",
+    description: "Four shards are tucked behind narrow passages. Time your crossing past the patrol hazard and reach the lower portal.",
+    startStatus: "Level 02: Collect four shards. Watch the moving hazard.",
     completionEyebrow: "MAZE CLEARED",
     map: [
       "#########",
@@ -45,7 +45,7 @@ const LEVELS = [
     ],
     start: { x: 1, y: 1 },
     shards: [{ x: 3, y: 1 }, { x: 7, y: 1 }, { x: 1, y: 6 }, { x: 7, y: 6 }],
-    hazards: [{ x: 4, y: 3 }],
+    hazards: [{ x: 4, y: 3, from: { x: 3, y: 3 }, to: { x: 5, y: 3 }, direction: 1, speed: 0.9 }],
     portal: { x: 4, y: 7 },
     highlightAllPaths: true,
     isTutorial: false
@@ -151,7 +151,7 @@ function collectShards() {
   return collectedAny;
 }
 
-function updateBallPosition() {
+function updateBoardObjects() {
   const ball = board.querySelector(".player-ball");
   const firstTile = board.querySelector(".tile");
   if (!ball || !firstTile) return;
@@ -160,14 +160,21 @@ function updateBallPosition() {
   const tileRect = firstTile.getBoundingClientRect();
   const gapX = Number.parseFloat(getComputedStyle(board).columnGap) || 0;
   const gapY = Number.parseFloat(getComputedStyle(board).rowGap) || 0;
-  const centerX = tileRect.left - boardRect.left + tileRect.width / 2 + player.x * (tileRect.width + gapX);
-  const centerY = tileRect.top - boardRect.top + tileRect.height / 2 + player.y * (tileRect.height + gapY);
-  const diameter = Math.min(tileRect.width, tileRect.height) * 0.64;
+  const placeObject = (element, x, y, scale) => {
+    const centerX = tileRect.left - boardRect.left + tileRect.width / 2 + x * (tileRect.width + gapX);
+    const centerY = tileRect.top - boardRect.top + tileRect.height / 2 + y * (tileRect.height + gapY);
+    const diameter = Math.min(tileRect.width, tileRect.height) * scale;
+    element.style.width = `${diameter}px`;
+    element.style.height = `${diameter}px`;
+    element.style.left = `${centerX}px`;
+    element.style.top = `${centerY}px`;
+  };
 
-  ball.style.width = `${diameter}px`;
-  ball.style.height = `${diameter}px`;
-  ball.style.left = `${centerX}px`;
-  ball.style.top = `${centerY}px`;
+  placeObject(ball, player.x, player.y, 0.64);
+  board.querySelectorAll(".hazard-object").forEach((element, index) => {
+    const hazard = HAZARDS[index];
+    if (hazard) placeObject(element, hazard.x, hazard.y, 0.68);
+  });
 }
 
 function render() {
@@ -196,10 +203,6 @@ function render() {
         tile.setAttribute("aria-label", shardsCollected === SHARD_STARTS.length
           ? "Goal: open portal"
           : "Locked goal: collect all energy shards to open the portal");
-      } else if (HAZARDS.some(hazard => hazard.x === x && hazard.y === y)) {
-        tile.classList.add("hazard");
-        tile.textContent = "✹";
-        tile.setAttribute("aria-label", "Hazard. Touching it ends the level.");
       } else {
         const shard = shards.find(item => item.x === x && item.y === y);
         if (shard && !shard.collected) {
@@ -219,6 +222,14 @@ function render() {
   ball.className = "player-ball";
   ball.setAttribute("role", "img");
   ball.setAttribute("aria-label", "Player ball");
+  HAZARDS.forEach(() => {
+    const hazard = document.createElement("span");
+    hazard.className = "hazard-object";
+    hazard.textContent = "✹";
+    hazard.setAttribute("role", "img");
+    hazard.setAttribute("aria-label", "Moving hazard. Contact ends the level.");
+    board.append(hazard);
+  });
   board.append(ball);
 
   shardCount.innerHTML = `${shardsCollected} <span>/ ${SHARD_STARTS.length}</span>`;
@@ -234,7 +245,26 @@ function render() {
       : `${shardsCollected} / ${SHARD_STARTS.length} SHARDS`;
   board.classList.toggle("won", won);
   board.classList.toggle("lost", lost);
-  updateBallPosition();
+  updateBoardObjects();
+}
+
+function moveHazards(deltaTime) {
+  for (const hazard of HAZARDS) {
+    const target = hazard.direction > 0 ? hazard.to : hazard.from;
+    const distanceX = target.x - hazard.x;
+    const distanceY = target.y - hazard.y;
+    const distance = Math.hypot(distanceX, distanceY);
+    const travel = hazard.speed * deltaTime;
+
+    if (distance <= travel) {
+      hazard.x = target.x;
+      hazard.y = target.y;
+      hazard.direction *= -1;
+    } else {
+      hazard.x += distanceX / distance * travel;
+      hazard.y += distanceY / distance * travel;
+    }
+  }
 }
 
 function hitHazard() {
@@ -313,6 +343,7 @@ function getSteeringInput() {
 function updatePhysics(deltaTime) {
   if (won || lost) return;
 
+  moveHazards(deltaTime);
   const gravity = GRAVITY_DIRECTIONS[gravityIndex];
   const input = getSteeringInput();
   velocity.x += (gravity.x * GRAVITY_ACCELERATION + input.x * STEERING_ACCELERATION) * deltaTime;
@@ -349,7 +380,7 @@ function updatePhysics(deltaTime) {
 
   const completed = checkWin();
   if (collected || completed) render();
-  updateBallPosition();
+  updateBoardObjects();
 }
 
 function animate(timestamp) {
@@ -366,7 +397,11 @@ function loadLevel(levelIndex) {
   MAP = currentLevel.map;
   START = currentLevel.start;
   SHARD_STARTS = currentLevel.shards;
-  HAZARDS = currentLevel.hazards;
+  HAZARDS = currentLevel.hazards.map(hazard => ({
+    ...hazard,
+    from: { ...hazard.from },
+    to: { ...hazard.to }
+  }));
   PORTAL = currentLevel.portal;
   document.title = `Gravity Grid — Level ${String(currentLevelIndex + 1).padStart(2, "0")}`;
   levelEyebrow.textContent = currentLevel.label;
@@ -447,4 +482,4 @@ document.querySelectorAll("[data-move]").forEach(button => {
 heldInputs = new Set();
 loadLevel(currentLevelIndex);
 window.requestAnimationFrame(animate);
-window.addEventListener("resize", updateBallPosition);
+window.addEventListener("resize", updateBoardObjects);

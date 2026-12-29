@@ -192,17 +192,25 @@ h1 span { color: var(--purple); }
     linear-gradient(90deg, transparent 48%, rgba(102, 230, 219, .1) 49%, rgba(102, 230, 219, .1) 51%, transparent 52%),
     linear-gradient(0deg, transparent 48%, rgba(102, 230, 219, .1) 49%, rgba(102, 230, 219, .1) 51%, transparent 52%);
 }
-.tile.hazard {
-  border-color: #ba5263;
-  background: radial-gradient(circle, rgba(255, 93, 110, .28), #291722 72%);
+.hazard-object {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ff8a98;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 93, 110, .36), #291722 72%);
   color: #ff7b88;
-  font-size: clamp(14px, 2.2vw, 22px);
+  font-size: clamp(12px, 1.8vw, 18px);
   text-shadow: 0 0 10px rgba(255, 93, 110, .9);
-  box-shadow: inset 0 0 10px rgba(255, 93, 110, .16), 0 0 9px rgba(255, 93, 110, .12);
+  box-shadow: inset 0 0 10px rgba(255, 93, 110, .24), 0 0 12px rgba(255, 93, 110, .28);
   animation: hazard-pulse 1.8s ease-in-out infinite;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  will-change: left, top;
 }
 @keyframes hazard-pulse {
-  50% { color: #ffd2d7; box-shadow: inset 0 0 17px rgba(255, 93, 110, .3), 0 0 16px rgba(255, 93, 110, .3); }
+  50% { color: #ffd2d7; box-shadow: inset 0 0 17px rgba(255, 93, 110, .38), 0 0 18px rgba(255, 93, 110, .46); }
 }
 .tile.spawn-point { outline: 1px dashed rgba(102, 230, 219, .38); outline-offset: -4px; }
 .tile.player { border-color: #438c8e; background: #16353d; box-shadow: 0 0 15px rgba(72, 218, 210, .25), inset 0 0 12px rgba(87, 231, 220, .16); }
