@@ -49,6 +49,40 @@ const LEVELS = [
     portal: { x: 4, y: 7 },
     highlightAllPaths: true,
     isTutorial: false
+  },
+  {
+    label: "LEVEL 03 / TWIN PATROL",
+    titleMain: "Survive the",
+    titleAccent: "twin patrol.",
+    description: "Collect five shards in a tighter maze. Two moving hazards patrol the only narrow crossings, so watch their timing before you commit.",
+    startStatus: "Level 03: Find all five shards, time your crossings, and reach the lower portal.",
+    completionEyebrow: "TWIN PATROL CLEARED",
+    map: [
+      "#########",
+      "#...#...#",
+      "#.#.#.#.#",
+      "#.#...#.#",
+      "#.###.#.#",
+      "#.....#.#",
+      "###.#...#",
+      "#.......#",
+      "#########"
+    ],
+    start: { x: 1, y: 1 },
+    shards: [
+      { x: 3, y: 1 },
+      { x: 5, y: 1 },
+      { x: 7, y: 3 },
+      { x: 1, y: 5 },
+      { x: 2, y: 7 }
+    ],
+    hazards: [
+      { x: 3, y: 3, from: { x: 3, y: 3 }, to: { x: 5, y: 3 }, direction: 1, speed: 0.9 },
+      { x: 4, y: 5, from: { x: 4, y: 5 }, to: { x: 4, y: 6 }, direction: 1, speed: 0.65 }
+    ],
+    portal: { x: 4, y: 7 },
+    highlightAllPaths: true,
+    isTutorial: false
   }
 ];
 
