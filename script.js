@@ -111,6 +111,9 @@ let moves;
 let won;
 let lost;
 let previousFrameTime;
+let animationFrameId;
+let boardMetrics;
+let displayedTimerValue;
 
 function formatTime(seconds) {
   const totalSeconds = Math.ceil(Math.max(0, seconds));
@@ -120,7 +123,11 @@ function formatTime(seconds) {
 }
 
 function updateTimerDisplay() {
-  timerValue.textContent = formatTime(timeRemaining);
+  const formattedTime = formatTime(timeRemaining);
+  if (formattedTime !== displayedTimerValue) {
+    displayedTimerValue = formattedTime;
+    timerValue.textContent = formattedTime;
+  }
   timerValue.classList.toggle("urgent", timeRemaining <= 10);
 }
 
@@ -180,14 +187,24 @@ function updateBoardObjects() {
   const firstTile = board.querySelector(".tile");
   if (!ball || !firstTile) return;
 
-  const boardRect = board.getBoundingClientRect();
-  const tileRect = firstTile.getBoundingClientRect();
-  const gapX = Number.parseFloat(getComputedStyle(board).columnGap) || 0;
-  const gapY = Number.parseFloat(getComputedStyle(board).rowGap) || 0;
+  if (!boardMetrics) {
+    const boardRect = board.getBoundingClientRect();
+    const tileRect = firstTile.getBoundingClientRect();
+    const gapX = Number.parseFloat(getComputedStyle(board).columnGap) || 0;
+    const gapY = Number.parseFloat(getComputedStyle(board).rowGap) || 0;
+    boardMetrics = {
+      originX: tileRect.left - boardRect.left + tileRect.width / 2,
+      originY: tileRect.top - boardRect.top + tileRect.height / 2,
+      stepX: tileRect.width + gapX,
+      stepY: tileRect.height + gapY,
+      tileSize: Math.min(tileRect.width, tileRect.height)
+    };
+  }
+
   const placeObject = (element, x, y, scale) => {
-    const centerX = tileRect.left - boardRect.left + tileRect.width / 2 + x * (tileRect.width + gapX);
-    const centerY = tileRect.top - boardRect.top + tileRect.height / 2 + y * (tileRect.height + gapY);
-    const diameter = Math.min(tileRect.width, tileRect.height) * scale;
+    const centerX = boardMetrics.originX + x * boardMetrics.stepX;
+    const centerY = boardMetrics.originY + y * boardMetrics.stepY;
+    const diameter = boardMetrics.tileSize * scale;
     element.style.width = `${diameter}px`;
     element.style.height = `${diameter}px`;
     element.style.left = `${centerX}px`;
@@ -203,6 +220,7 @@ function updateBoardObjects() {
 
 function render() {
   board.replaceChildren();
+  boardMetrics = undefined;
   const shardsCollected = shards.filter(shard => shard.collected).length;
 
   for (let y = 0; y < SIZE; y += 1) {
@@ -456,11 +474,23 @@ function updatePhysics(deltaTime) {
 }
 
 function animate(timestamp) {
+  animationFrameId = undefined;
+  if (won || lost) {
+    previousFrameTime = undefined;
+    return;
+  }
   if (previousFrameTime === undefined) previousFrameTime = timestamp;
   const deltaTime = Math.min((timestamp - previousFrameTime) / 1000, 0.05);
   previousFrameTime = timestamp;
   updatePhysics(deltaTime);
-  window.requestAnimationFrame(animate);
+  if (won || lost) previousFrameTime = undefined;
+  else animationFrameId = window.requestAnimationFrame(animate);
+}
+
+function startAnimation() {
+  if (animationFrameId !== undefined) return;
+  previousFrameTime = undefined;
+  animationFrameId = window.requestAnimationFrame(animate);
 }
 
 function loadLevel(levelIndex) {
@@ -496,6 +526,7 @@ function loadLevel(levelIndex) {
   completionOverlay.hidden = true;
   statusMessage.textContent = currentLevel.startStatus;
   render();
+  startAnimation();
 }
 
 function resetGame() {
@@ -561,5 +592,7 @@ document.querySelectorAll("[data-move]").forEach(button => {
 
 heldInputs = new Set();
 loadLevel(currentLevelIndex);
-window.requestAnimationFrame(animate);
-window.addEventListener("resize", updateBoardObjects);
+window.addEventListener("resize", () => {
+  boardMetrics = undefined;
+  updateBoardObjects();
+});
