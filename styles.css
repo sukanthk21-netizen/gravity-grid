@@ -315,6 +315,7 @@ h1 span { color: var(--purple); }
 .stat-label { display: block; color: var(--muted); font-size: 8px; }
 .hud-card strong { display: block; margin-top: 6px; font-size: 19px; font-weight: 600; }
 .hud-card strong span { color: #75809a; font-size: 12px; font-weight: 400; }
+.hud-card strong.urgent { color: #ff7b88; text-shadow: 0 0 10px rgba(255, 93, 110, .4); }
 .gravity-card { min-height: 70px; display: flex; align-items: center; gap: 9px; padding: 10px; }
 .gravity-card strong { display: block; margin-top: 5px; font-size: 13px; }
 .gravity-arrow { color: var(--cyan); font-size: 23px; margin-right: auto; }
@@ -414,7 +415,7 @@ footer span:first-child { color: #7b86a0; }
   .board-wrap { width: min(100%, calc(100svh - 240px)); padding: 10px; }
   .game-board { gap: 3px; padding: 5px; }
   .board-heading { margin-bottom: 8px; font-size: 7px; }
-  .arena-hud { grid-template-columns: .8fr .6fr 1.5fr; gap: 5px; }
+  .arena-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
   .stat-label { font-size: 7px; }
   .hud-card { min-height: 50px; padding: 8px 7px; }
   .hud-card strong { font-size: 14px; }

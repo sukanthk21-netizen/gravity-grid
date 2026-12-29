@@ -55,8 +55,10 @@ const LEVELS = [
 let currentLevelIndex = 0;
 let currentLevel = LEVELS[currentLevelIndex];
 const LEVEL_COMPLETION_SCORE = 1000;
+const LEVEL_TIME_LIMIT = 60;
 const scoredLevels = new Set();
 let score = 0;
+let timeRemaining = LEVEL_TIME_LIMIT;
 let MAP = currentLevel.map;
 let START = currentLevel.start;
 let SHARD_STARTS = currentLevel.shards;
@@ -94,6 +96,7 @@ const completionTitle = document.querySelector("#completion-title");
 const completionMessage = document.querySelector("#completion-message");
 const completionScore = document.querySelector("#completion-score");
 const scoreValue = document.querySelector("#score-value");
+const timerValue = document.querySelector("#timer-value");
 
 let player;
 let velocity;
@@ -104,6 +107,18 @@ let moves;
 let won;
 let lost;
 let previousFrameTime;
+
+function formatTime(seconds) {
+  const totalSeconds = Math.ceil(Math.max(0, seconds));
+  const minutes = Math.floor(totalSeconds / 60);
+  const remainingSeconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
+}
+
+function updateTimerDisplay() {
+  timerValue.textContent = formatTime(timeRemaining);
+  timerValue.classList.toggle("urgent", timeRemaining <= 10);
+}
 
 function isWall(x, y) {
   return x < 0 || y < 0 || x >= SIZE || y >= SIZE || MAP[y][x] === "#";
@@ -240,10 +255,11 @@ function render() {
   shardCount.innerHTML = `${shardsCollected} <span>/ ${SHARD_STARTS.length}</span>`;
   moveCount.textContent = String(moves);
   scoreValue.textContent = score.toLocaleString();
+  updateTimerDisplay();
   gravityLabel.textContent = GRAVITY_DIRECTIONS[gravityIndex].name;
   gravityArrow.textContent = GRAVITY_DIRECTIONS[gravityIndex].arrow;
   boardHint.textContent = lost
-    ? "HAZARD HIT — RUN OVER"
+    ? timeRemaining <= 0 ? "TIME UP — RUN OVER" : "HAZARD HIT — RUN OVER"
     : won
       ? "LEVEL COMPLETE"
     : shardsCollected === SHARD_STARTS.length
@@ -292,6 +308,20 @@ function hitHazard() {
   completionOverlay.hidden = false;
   completionAction.focus();
   return true;
+}
+
+function timeOut() {
+  lost = true;
+  velocity.x = 0;
+  velocity.y = 0;
+  statusMessage.textContent = "Time's up! Restart the level and try again.";
+  completionEyebrow.textContent = "TIME UP";
+  completionTitle.textContent = `Level ${String(currentLevelIndex + 1).padStart(2, "0")} failed.`;
+  completionMessage.textContent = "The countdown reached zero. Retry this level to try again.";
+  completionScore.textContent = `No points this time · Total score: ${score.toLocaleString()}`;
+  completionAction.innerHTML = `Retry Level ${String(currentLevelIndex + 1).padStart(2, "0")} <span>↻</span>`;
+  completionOverlay.hidden = false;
+  completionAction.focus();
 }
 
 function checkWin() {
@@ -357,6 +387,14 @@ function getSteeringInput() {
 
 function updatePhysics(deltaTime) {
   if (won || lost) return;
+
+  timeRemaining = Math.max(0, timeRemaining - deltaTime);
+  updateTimerDisplay();
+  if (timeRemaining === 0) {
+    timeOut();
+    render();
+    return;
+  }
 
   moveHazards(deltaTime);
   const gravity = GRAVITY_DIRECTIONS[gravityIndex];
@@ -430,6 +468,7 @@ function loadLevel(levelIndex) {
   shards = SHARD_STARTS.map(shard => ({ ...shard, collected: false }));
   gravityIndex = 0;
   moves = 0;
+  timeRemaining = LEVEL_TIME_LIMIT;
   won = false;
   lost = false;
   completionOverlay.hidden = true;
