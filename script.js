@@ -78,7 +78,7 @@ const LEVELS = [
     ],
     hazards: [
       { x: 3, y: 3, from: { x: 3, y: 3 }, to: { x: 5, y: 3 }, direction: 1, speed: 0.9 },
-      { x: 4, y: 5, from: { x: 4, y: 5 }, to: { x: 4, y: 6 }, direction: 1, speed: 0.65 }
+      { x: 5, y: 5, from: { x: 5, y: 5 }, to: { x: 5, y: 6 }, direction: 1, speed: 0.65 }
     ],
     portal: { x: 4, y: 7 },
     highlightAllPaths: true,
