@@ -33,6 +33,8 @@ const gravityLabel = document.querySelector("#gravity-label");
 const gravityArrow = document.querySelector("#gravity-arrow");
 const statusMessage = document.querySelector("#status-message");
 const boardHint = document.querySelector("#board-hint");
+const completionOverlay = document.querySelector("#completion-overlay");
+const replayButton = document.querySelector("#replay-button");
 
 let player;
 let velocity;
@@ -173,6 +175,8 @@ function checkWin() {
     velocity.x = 0;
     velocity.y = 0;
     statusMessage.textContent = "Goal reached! Sector complete.";
+    completionOverlay.hidden = false;
+    replayButton.focus();
     return true;
   }
   if (!allCollected && distanceToPortal <= BALL_RADIUS + 0.15) {
@@ -262,12 +266,14 @@ function resetGame() {
   gravityIndex = 0;
   moves = 0;
   won = false;
+  completionOverlay.hidden = true;
   statusMessage.textContent = "Step 1: Steer with WASD. Use arrow keys to set gravity.";
   render();
 }
 
 document.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
+  if (won && key !== "r") return;
   const gravityKeys = { arrowdown: 0, arrowleft: 1, arrowup: 2, arrowright: 3 };
 
   if (Object.prototype.hasOwnProperty.call(gravityKeys, key)) {
@@ -292,6 +298,7 @@ window.addEventListener("blur", () => heldInputs.clear());
 
 document.querySelector("#shift-button").addEventListener("click", cycleGravity);
 document.querySelector("#reset-button").addEventListener("click", resetGame);
+replayButton.addEventListener("click", resetGame);
 document.querySelectorAll("[data-move]").forEach(button => {
   const input = button.dataset.move;
   const startInput = event => {

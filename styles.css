@@ -315,6 +315,41 @@ h1 span { color: var(--purple); }
 footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(135, 151, 190, .12); color: #59647b; font-size: 8px; }
 footer span:first-child { color: #7b86a0; }
 
+.completion-overlay {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 8, 15, .76);
+  backdrop-filter: blur(7px);
+}
+.completion-overlay[hidden] { display: none; }
+.completion-card {
+  width: min(390px, 100%);
+  padding: 30px;
+  border: 1px solid rgba(139, 111, 208, .6);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #171a2c, #101522);
+  box-shadow: 0 24px 90px rgba(0, 0, 0, .55), 0 0 45px rgba(169, 134, 255, .13);
+  text-align: center;
+}
+.completion-star { display: block; margin-bottom: 12px; color: #f6d578; font-size: 32px; text-shadow: 0 0 18px rgba(246, 213, 120, .6); }
+.completion-card .eyebrow { margin-bottom: 10px; }
+.completion-card h2 { margin: 0; font-size: 27px; letter-spacing: -.04em; }
+.completion-card > p:not(.eyebrow) { margin: 12px 0 21px; color: #a4aec5; font-size: 13px; line-height: 1.6; }
+.replay-button {
+  padding: 11px 17px;
+  border: 1px solid rgba(102, 230, 219, .55);
+  border-radius: 7px;
+  background: rgba(41, 103, 107, .2);
+  color: #dffdfa;
+  cursor: pointer;
+}
+.replay-button:hover { border-color: var(--cyan); background: rgba(41, 103, 107, .34); }
+.replay-button span { margin-left: 8px; color: var(--cyan); }
+
 @media (max-width: 850px) {
   body { overflow: auto; }
   .game-shell {
