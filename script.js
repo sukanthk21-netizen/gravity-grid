@@ -125,9 +125,18 @@ function applyGravity() {
 
 function switchGravity() {
   if (won) return;
-  gravityIndex = (gravityIndex + 1) % GRAVITY_DIRECTIONS.length;
+  setGravity((gravityIndex + 1) % GRAVITY_DIRECTIONS.length);
+}
+
+function setGravity(directionIndex) {
+  if (won) return;
+  if (gravityIndex === directionIndex) {
+    statusMessage.textContent = `Gravity is already ${GRAVITY_DIRECTIONS[gravityIndex].name.toLowerCase()}.`;
+    return;
+  }
+  gravityIndex = directionIndex;
   moves += 1;
-  statusMessage.textContent = `Gravity switched ${GRAVITY_DIRECTIONS[gravityIndex].name.toLowerCase()}.`;
+  statusMessage.textContent = `Gravity set to ${GRAVITY_DIRECTIONS[gravityIndex].name.toLowerCase()}.`;
   render();
 }
 
@@ -147,20 +156,29 @@ function resetGame() {
   gravityIndex = 0;
   moves = 0;
   won = false;
-  statusMessage.textContent = "Steer with WASD or arrow keys. Press Space to switch gravity.";
+  statusMessage.textContent = "Use WASD to steer, arrow keys to set gravity, and Space to cycle.";
   render();
 }
 
 document.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
+  const gravityKeys = {
+    arrowdown: 0,
+    arrowleft: 1,
+    arrowup: 2,
+    arrowright: 3
+  };
   const movement = {
-    arrowup: [0, -1], w: [0, -1],
-    arrowdown: [0, 1], s: [0, 1],
-    arrowleft: [-1, 0], a: [-1, 0],
-    arrowright: [1, 0], d: [1, 0]
+    w: [0, -1],
+    s: [0, 1],
+    a: [-1, 0],
+    d: [1, 0]
   }[key];
 
-  if (movement) {
+  if (Object.prototype.hasOwnProperty.call(gravityKeys, key)) {
+    event.preventDefault();
+    setGravity(gravityKeys[key]);
+  } else if (movement) {
     event.preventDefault();
     attemptMove(movement[0], movement[1]);
   } else if (key === " " || key === "spacebar") {
