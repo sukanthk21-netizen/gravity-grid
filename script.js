@@ -482,6 +482,12 @@ function resetGame() {
   loadLevel(currentLevelIndex);
 }
 
+function restartRun() {
+  score = 0;
+  scoredLevels.clear();
+  loadLevel(0);
+}
+
 document.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
   if ((won || lost) && key !== "r") return;
@@ -508,7 +514,7 @@ document.addEventListener("keyup", event => {
 window.addEventListener("blur", () => heldInputs.clear());
 
 document.querySelector("#shift-button").addEventListener("click", cycleGravity);
-document.querySelector("#reset-button").addEventListener("click", resetGame);
+document.querySelector("#reset-button").addEventListener("click", restartRun);
 completionAction.addEventListener("click", () => {
   if (lost) resetGame();
   else if (currentLevelIndex + 1 < LEVELS.length) loadLevel(currentLevelIndex + 1);
