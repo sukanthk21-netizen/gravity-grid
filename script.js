@@ -14,12 +14,8 @@ const MAP = [
 const START = { x: 1, y: 1 };
 const SHARD_STARTS = [{ x: 7, y: 1 }, { x: 1, y: 7 }, { x: 7, y: 7 }];
 const PORTAL = { x: 4, y: 1 };
-const DIRECTIONS = [
-  { name: "Down", arrow: "↓", x: 0, y: 1 },
-  { name: "Left", arrow: "←", x: -1, y: 0 },
-  { name: "Up", arrow: "↑", x: 0, y: -1 },
-  { name: "Right", arrow: "→", x: 1, y: 0 }
-];
+const GRAVITY = { name: "Down", arrow: "↓" };
+const GRAVITY_INTERVAL = 320;
 
 const board = document.querySelector("#game-board");
 const shardCount = document.querySelector("#shard-count");
@@ -31,7 +27,6 @@ const boardHint = document.querySelector("#board-hint");
 
 let player;
 let shards;
-let gravityIndex;
 let moves;
 let won;
 
@@ -44,15 +39,6 @@ function collectShard() {
   if (shard) {
     shard.collected = true;
     statusMessage.textContent = "Energy shard secured. Keep going!";
-  }
-}
-
-function settleUnderGravity() {
-  const direction = DIRECTIONS[gravityIndex];
-  while (!isWall(player.x + direction.x, player.y + direction.y)) {
-    player.x += direction.x;
-    player.y += direction.y;
-    collectShard();
   }
 }
 
@@ -100,8 +86,8 @@ function render() {
 
   shardCount.innerHTML = `${shardsCollected} <span>/ ${SHARD_STARTS.length}</span>`;
   moveCount.textContent = String(moves);
-  gravityLabel.textContent = DIRECTIONS[gravityIndex].name;
-  gravityArrow.textContent = DIRECTIONS[gravityIndex].arrow;
+  gravityLabel.textContent = GRAVITY.name;
+  gravityArrow.textContent = GRAVITY.arrow;
   boardHint.textContent = won ? "GOAL REACHED" : shardsCollected === SHARD_STARTS.length ? "GOAL OPEN — REACH PORTAL" : "GOAL: COLLECT 3 SHARDS";
   board.classList.toggle("won", won);
 }
@@ -116,17 +102,15 @@ function attemptMove(dx, dy) {
   player.y = nextY;
   moves += 1;
   collectShard();
-  settleUnderGravity();
   checkWin();
   render();
 }
 
-function shiftGravity() {
+function applyGravity() {
   if (won) return;
-  gravityIndex = (gravityIndex + 1) % DIRECTIONS.length;
-  moves += 1;
-  statusMessage.textContent = `Gravity shifted ${DIRECTIONS[gravityIndex].name.toLowerCase()}.`;
-  settleUnderGravity();
+  if (isWall(player.x, player.y + 1)) return;
+  player.y += 1;
+  collectShard();
   checkWin();
   render();
 }
@@ -144,10 +128,9 @@ function checkWin() {
 function resetGame() {
   player = { ...START };
   shards = SHARD_STARTS.map(shard => ({ ...shard, collected: false }));
-  gravityIndex = 0;
   moves = 0;
   won = false;
-  statusMessage.textContent = "Use the arrow keys to move. Press Space to shift gravity.";
+  statusMessage.textContent = "Gravity pulls downward. Steer with WASD or the arrow keys.";
   render();
 }
 
@@ -163,15 +146,11 @@ document.addEventListener("keydown", event => {
   if (movement) {
     event.preventDefault();
     attemptMove(movement[0], movement[1]);
-  } else if (key === " " || key === "spacebar") {
-    event.preventDefault();
-    shiftGravity();
   } else if (key === "r") {
     resetGame();
   }
 });
 
-document.querySelector("#shift-button").addEventListener("click", shiftGravity);
 document.querySelector("#reset-button").addEventListener("click", resetGame);
 document.querySelectorAll("[data-move]").forEach(button => {
   button.addEventListener("click", () => {
@@ -183,3 +162,4 @@ document.querySelectorAll("[data-move]").forEach(button => {
 });
 
 resetGame();
+window.setInterval(applyGravity, GRAVITY_INTERVAL);
