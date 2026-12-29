@@ -4,7 +4,7 @@ const LEVELS = [
     label: "LEVEL 01 / TUTORIAL",
     titleMain: "Learn to",
     titleAccent: "shift gravity.",
-    description: "A roomy starter maze. Collect all three shards, then reach the portal. Marked lanes are safe; solid blocks are obstacles.",
+    description: "Collect three shards, then reach the portal. The side lanes are blocked mid-board, so weave through the center; marked lanes are safe.",
     startStatus: "Step 1: Steer with WASD. Use arrow keys to set gravity.",
     completionEyebrow: "TUTORIAL CLEARED",
     map: [
@@ -12,7 +12,7 @@ const LEVELS = [
       "#+++++++#",
       "#+.....+#",
       "#+.##..+#",
-      "#+.....+#",
+      "##.....##",
       "#+..#..+#",
       "#+.....+#",
       "#+++++++#",
@@ -70,8 +70,8 @@ const GRAVITY_DIRECTIONS = [
   { name: "Up", arrow: "↑", x: 0, y: -1 },
   { name: "Right", arrow: "→", x: 1, y: 0 }
 ];
-const BALL_RADIUS = 0.28;
-const HAZARD_RADIUS = 0.22;
+const BALL_RADIUS = 0.32;
+const HAZARD_RADIUS = 0.34;
 const GRAVITY_ACCELERATION = 8;
 const STEERING_ACCELERATION = 18;
 const MAX_SPEED = 3.2;
