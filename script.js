@@ -55,7 +55,12 @@ function isPositionBlocked(x, y) {
 
   for (let tileY = minY; tileY <= maxY; tileY += 1) {
     for (let tileX = minX; tileX <= maxX; tileX += 1) {
-      if (isWall(tileX, tileY)) return true;
+      if (!isWall(tileX, tileY)) continue;
+      const closestX = Math.max(tileX - 0.5, Math.min(x, tileX + 0.5));
+      const closestY = Math.max(tileY - 0.5, Math.min(y, tileY + 0.5));
+      const distanceX = x - closestX;
+      const distanceY = y - closestY;
+      if (distanceX * distanceX + distanceY * distanceY <= BALL_RADIUS * BALL_RADIUS) return true;
     }
   }
   return false;
