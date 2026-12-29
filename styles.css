@@ -171,6 +171,27 @@ h1 span { color: var(--purple); }
   background-size: 8px 8px;
   box-shadow: inset 0 1px rgba(255,255,255,.04);
 }
+.tile.boundary {
+  border-color: #39445e;
+  background:
+    linear-gradient(135deg, rgba(158, 177, 218, .075) 25%, transparent 25%, transparent 50%, rgba(158, 177, 218, .075) 50%, rgba(158, 177, 218, .075) 75%, transparent 75%);
+  background-size: 8px 8px;
+}
+.tile.obstacle {
+  border-color: #506180;
+  background:
+    linear-gradient(90deg, transparent 48%, rgba(102, 230, 219, .12) 49%, rgba(102, 230, 219, .12) 51%, transparent 52%),
+    linear-gradient(0deg, transparent 48%, rgba(102, 230, 219, .12) 49%, rgba(102, 230, 219, .12) 51%, transparent 52%),
+    linear-gradient(135deg, #263248, #1a2437);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, .28), 0 0 8px rgba(64, 86, 124, .08);
+}
+.tile.path {
+  border-color: rgba(75, 131, 147, .46);
+  background-color: rgba(17, 37, 49, .85);
+  background-image:
+    linear-gradient(90deg, transparent 48%, rgba(102, 230, 219, .1) 49%, rgba(102, 230, 219, .1) 51%, transparent 52%),
+    linear-gradient(0deg, transparent 48%, rgba(102, 230, 219, .1) 49%, rgba(102, 230, 219, .1) 51%, transparent 52%);
+}
 .tile.spawn-point { outline: 1px dashed rgba(102, 230, 219, .38); outline-offset: -4px; }
 .tile.player { border-color: #438c8e; background: #16353d; box-shadow: 0 0 15px rgba(72, 218, 210, .25), inset 0 0 12px rgba(87, 231, 220, .16); }
 .player-icon {
@@ -258,6 +279,8 @@ h1 span { color: var(--purple); }
 .legend-dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; vertical-align: 0; }
 .player-dot { background: var(--cyan); }.shard-dot { background: #f6d578; }.portal-dot { background: var(--purple); box-shadow: 0 0 7px rgba(169, 134, 255, .7); }
 .spawn-dot { border: 1px dashed var(--cyan); border-radius: 1px; }
+.path-dot { border: 1px solid rgba(102, 230, 219, .75); background: rgba(102, 230, 219, .15); }
+.obstacle-dot { border-radius: 1px; background: #506180; }
 .mobile-controls { display: none; }
 
 .arena-hud { align-self: center; display: grid; gap: 9px; }

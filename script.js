@@ -1,12 +1,12 @@
 const SIZE = 9;
 const MAP = [
   "#########",
-  "#.......#",
-  "#.#...#.#",
-  "#.#.#.#.#",
-  "#...#...#",
-  "###.#.###",
-  "#.......#",
+  "#+++++++#",
+  "#+#+++#+#",
+  "#+#+#+#+#",
+  "#+++#+++#",
+  "###+#+###",
+  "#+++++++#",
   "#.......#",
   "#########"
 ];
@@ -110,9 +110,13 @@ function render() {
       tile.setAttribute("role", "gridcell");
       if (START.x === x && START.y === y) tile.classList.add("spawn-point");
 
+      if (MAP[y][x] === "+") tile.classList.add("path");
+
       if (MAP[y][x] === "#") {
         tile.classList.add("wall");
-        tile.setAttribute("aria-label", "Wall");
+        const isBoundary = x === 0 || y === 0 || x === SIZE - 1 || y === SIZE - 1;
+        tile.classList.add(isBoundary ? "boundary" : "obstacle");
+        tile.setAttribute("aria-label", isBoundary ? "Arena boundary" : "Stationary obstacle");
       } else if (PORTAL.x === x && PORTAL.y === y) {
         tile.classList.add("portal");
         if (shardsCollected < SHARD_STARTS.length) tile.classList.add("locked");
@@ -127,7 +131,7 @@ function render() {
           tile.textContent = "✦";
           tile.setAttribute("aria-label", "Energy shard");
         } else {
-          tile.setAttribute("aria-label", "Empty space");
+          tile.setAttribute("aria-label", MAP[y][x] === "+" ? "Puzzle path" : "Open arena");
         }
       }
 
