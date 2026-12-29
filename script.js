@@ -114,6 +114,8 @@ let previousFrameTime;
 let animationFrameId;
 let boardMetrics;
 let displayedTimerValue;
+let playerBallElement;
+let hazardElements = [];
 
 function formatTime(seconds) {
   const totalSeconds = Math.ceil(Math.max(0, seconds));
@@ -183,9 +185,8 @@ function collectShards() {
 }
 
 function updateBoardObjects() {
-  const ball = board.querySelector(".player-ball");
-  const firstTile = board.querySelector(".tile");
-  if (!ball || !firstTile) return;
+  const firstTile = board.firstElementChild;
+  if (!playerBallElement || !firstTile) return;
 
   if (!boardMetrics) {
     const boardRect = board.getBoundingClientRect();
@@ -211,8 +212,8 @@ function updateBoardObjects() {
     element.style.top = `${centerY}px`;
   };
 
-  placeObject(ball, player.x, player.y, 0.64);
-  board.querySelectorAll(".hazard-object").forEach((element, index) => {
+  placeObject(playerBallElement, player.x, player.y, 0.64);
+  hazardElements.forEach((element, index) => {
     const hazard = HAZARDS[index];
     if (hazard) placeObject(element, hazard.x, hazard.y, 0.68);
   });
@@ -221,6 +222,8 @@ function updateBoardObjects() {
 function render() {
   board.replaceChildren();
   boardMetrics = undefined;
+  playerBallElement = undefined;
+  hazardElements = [];
   const shardsCollected = shards.filter(shard => shard.collected).length;
 
   for (let y = 0; y < SIZE; y += 1) {
@@ -264,12 +267,14 @@ function render() {
   ball.className = "player-ball";
   ball.setAttribute("role", "img");
   ball.setAttribute("aria-label", "Player ball");
+  playerBallElement = ball;
   HAZARDS.forEach(() => {
     const hazard = document.createElement("span");
     hazard.className = "hazard-object";
     hazard.textContent = "✹";
     hazard.setAttribute("role", "img");
     hazard.setAttribute("aria-label", "Moving hazard. Contact ends the level.");
+    hazardElements.push(hazard);
     board.append(hazard);
   });
   board.append(ball);
