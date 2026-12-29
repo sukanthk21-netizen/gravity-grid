@@ -80,7 +80,9 @@ function render() {
         tile.classList.add("portal");
         if (shardsCollected < SHARD_STARTS.length) tile.classList.add("locked");
         tile.textContent = "◎";
-        tile.setAttribute("aria-label", shardsCollected === SHARD_STARTS.length ? "Open portal" : "Locked portal");
+        tile.setAttribute("aria-label", shardsCollected === SHARD_STARTS.length
+          ? "Goal: open portal"
+          : "Locked goal: collect all energy shards to open the portal");
       } else {
         const shard = shards.find(item => item.x === x && item.y === y);
         if (shard && !shard.collected) {
@@ -100,7 +102,7 @@ function render() {
   moveCount.textContent = String(moves);
   gravityLabel.textContent = DIRECTIONS[gravityIndex].name;
   gravityArrow.textContent = DIRECTIONS[gravityIndex].arrow;
-  boardHint.textContent = won ? "SECTOR COMPLETE" : shardsCollected === SHARD_STARTS.length ? "PORTAL UNLOCKED" : "COLLECT THE SHARDS";
+  boardHint.textContent = won ? "GOAL REACHED" : shardsCollected === SHARD_STARTS.length ? "GOAL OPEN — REACH PORTAL" : "GOAL: COLLECT 3 SHARDS";
   board.classList.toggle("won", won);
 }
 
@@ -133,7 +135,7 @@ function checkWin() {
   const allCollected = shards.every(shard => shard.collected);
   if (allCollected && player.x === PORTAL.x && player.y === PORTAL.y) {
     won = true;
-    statusMessage.textContent = "Sector complete! You found your center of gravity.";
+    statusMessage.textContent = "Goal reached! Sector complete.";
   } else if (player.x === PORTAL.x && player.y === PORTAL.y && !allCollected) {
     statusMessage.textContent = "The portal needs all three energy shards.";
   }
