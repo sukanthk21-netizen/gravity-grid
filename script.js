@@ -97,6 +97,7 @@ const completionMessage = document.querySelector("#completion-message");
 const completionScore = document.querySelector("#completion-score");
 const scoreValue = document.querySelector("#score-value");
 const timerValue = document.querySelector("#timer-value");
+const hudLevelValue = document.querySelector("#hud-level-value");
 
 let player;
 let velocity;
@@ -255,6 +256,7 @@ function render() {
   shardCount.innerHTML = `${shardsCollected} <span>/ ${SHARD_STARTS.length}</span>`;
   moveCount.textContent = String(moves);
   scoreValue.textContent = score.toLocaleString();
+  hudLevelValue.textContent = String(currentLevelIndex + 1).padStart(2, "0");
   updateTimerDisplay();
   gravityLabel.textContent = GRAVITY_DIRECTIONS[gravityIndex].name;
   gravityArrow.textContent = GRAVITY_DIRECTIONS[gravityIndex].arrow;

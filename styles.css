@@ -306,21 +306,28 @@ h1 span { color: var(--purple); }
 .mobile-controls { display: none; }
 
 .arena-hud { align-self: center; display: grid; gap: 9px; }
+.hud-primary, .hud-secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .hud-card, .gravity-card {
   border: 1px solid #263047;
   border-radius: 8px;
   background: rgba(17, 23, 38, .82);
 }
-.hud-card { min-height: 63px; padding: 12px 13px; }
+.hud-card { min-width: 0; min-height: 73px; padding: 12px; }
+.hud-primary .hud-card { background: linear-gradient(145deg, rgba(23, 31, 49, .96), rgba(15, 21, 35, .9)); }
+.hud-level-card { border-color: rgba(169, 134, 255, .36); }
+.hud-score-card { border-color: rgba(102, 230, 219, .32); }
+.hud-level-card strong { color: var(--purple); }
+.hud-score-card strong { color: var(--cyan); }
 .stat-label { display: block; color: var(--muted); font-size: 8px; }
-.hud-card strong { display: block; margin-top: 6px; font-size: 19px; font-weight: 600; }
+.hud-card strong { display: block; margin-top: 8px; overflow: hidden; font-size: clamp(16px, 1.5vw, 21px); font-weight: 600; text-overflow: ellipsis; }
 .hud-card strong span { color: #75809a; font-size: 12px; font-weight: 400; }
 .hud-card strong.urgent { color: #ff7b88; text-shadow: 0 0 10px rgba(255, 93, 110, .4); }
-.gravity-card { min-height: 70px; display: flex; align-items: center; gap: 9px; padding: 10px; }
-.gravity-card strong { display: block; margin-top: 5px; font-size: 13px; }
-.gravity-arrow { color: var(--cyan); font-size: 23px; margin-right: auto; }
-.shift-button { padding: 8px; color: #d7dded; font-size: 9px; letter-spacing: .06em; }
-.shift-button span { margin-left: 2px; color: var(--cyan); font-size: 12px; }
+.gravity-card { min-width: 0; min-height: 73px; display: grid; grid-template-rows: auto 1fr; gap: 5px; padding: 9px 10px; }
+.gravity-heading { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.gravity-readout { display: flex; align-items: center; gap: 7px; }
+.gravity-card strong { display: block; margin: 0; font-size: 15px; }
+.gravity-arrow { color: var(--cyan); font-size: 23px; line-height: 1; }
+.shift-button { width: 28px; height: 24px; padding: 0; color: var(--cyan); font-size: 14px; }
 .control-hint {
   display: grid;
   gap: 7px;
@@ -391,10 +398,10 @@ footer span:first-child { color: #7b86a0; }
   .intro-copy { display: none; }
   .status-message { position: absolute; top: 12px; right: 0; width: 48%; min-height: 0; margin: 0; text-align: right; font-size: 10px; }
   .board-wrap { grid-column: 1 / -1; grid-row: 2; width: min(100%, 540px, calc(100svh - 250px)); }
-  .arena-hud { grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 7px; }
-  .hud-card { min-height: 55px; padding: 9px 10px; }
-  .hud-card strong { margin-top: 4px; font-size: 16px; }
-  .gravity-card { grid-column: 1 / -1; min-height: 55px; }
+  .arena-hud { grid-column: 1 / -1; grid-row: 3; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 7px; }
+  .hud-card { min-height: 64px; padding: 9px 10px; }
+  .hud-card strong { margin-top: 6px; font-size: 17px; }
+  .gravity-card { min-height: 64px; }
   .control-hint { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
   .control-hint h2, .control-hint .gravity-explanation { grid-column: 1 / -1; }
   .control-hint p { flex-direction: column; align-items: flex-start; gap: 4px; }
@@ -415,10 +422,10 @@ footer span:first-child { color: #7b86a0; }
   .board-wrap { width: min(100%, calc(100svh - 240px)); padding: 10px; }
   .game-board { gap: 3px; padding: 5px; }
   .board-heading { margin-bottom: 8px; font-size: 7px; }
-  .arena-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .arena-hud { gap: 5px; }
   .stat-label { font-size: 7px; }
-  .hud-card { min-height: 50px; padding: 8px 7px; }
-  .hud-card strong { font-size: 14px; }
+  .hud-card { min-height: 58px; padding: 8px 9px; }
+  .hud-card strong { margin-top: 5px; font-size: 15px; }
   .gravity-card { gap: 6px; padding: 7px; }
   .gravity-card strong { font-size: 11px; }
   .gravity-arrow { font-size: 18px; }

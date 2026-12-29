@@ -55,29 +55,39 @@
       </div>
 
       <aside class="arena-hud" aria-label="Game status">
-        <div class="hud-card">
-          <span class="stat-label">ENERGY SHARDS</span>
-          <strong id="shard-count">0 <span>/ 3</span></strong>
-        </div>
-        <div class="hud-card">
-          <span class="stat-label">MOVES</span>
-          <strong id="move-count">0</strong>
-        </div>
-        <div class="hud-card">
-          <span class="stat-label">SCORE</span>
-          <strong id="score-value">0</strong>
-        </div>
-        <div class="hud-card">
-          <span class="stat-label">TIME LEFT</span>
-          <strong id="timer-value" role="timer" aria-label="Time remaining">01:00</strong>
-        </div>
-        <div class="gravity-card">
-          <div>
-            <span class="stat-label">GRAVITY</span>
-            <strong id="gravity-label">Down</strong>
+        <div class="hud-primary">
+          <div class="hud-card hud-level-card">
+            <span class="stat-label">LEVEL</span>
+            <strong id="hud-level-value">01</strong>
           </div>
-          <span class="gravity-arrow" id="gravity-arrow" aria-hidden="true">↓</span>
-          <button class="shift-button" id="shift-button" type="button" aria-label="Switch gravity direction">SHIFT <span>↻</span></button>
+          <div class="hud-card hud-score-card">
+            <span class="stat-label">SCORE</span>
+            <strong id="score-value">0</strong>
+          </div>
+          <div class="hud-card hud-time-card">
+            <span class="stat-label">TIME LEFT</span>
+            <strong id="timer-value" role="timer" aria-label="Time remaining">01:00</strong>
+          </div>
+          <div class="gravity-card">
+            <div class="gravity-heading">
+              <span class="stat-label">GRAVITY</span>
+              <button class="shift-button" id="shift-button" type="button" aria-label="Switch gravity direction" title="Switch gravity direction">↻</button>
+            </div>
+            <div class="gravity-readout">
+              <span class="gravity-arrow" id="gravity-arrow" aria-hidden="true">↓</span>
+              <strong id="gravity-label">Down</strong>
+            </div>
+          </div>
+        </div>
+        <div class="hud-secondary" aria-label="Level progress">
+          <div class="hud-card">
+            <span class="stat-label">ENERGY SHARDS</span>
+            <strong id="shard-count">0 <span>/ 3</span></strong>
+          </div>
+          <div class="hud-card">
+            <span class="stat-label">MOVES</span>
+            <strong id="move-count">0</strong>
+          </div>
         </div>
         <section class="control-hint" aria-label="Tutorial controls">
           <h2>GRAVITY CONTROLS</h2>
