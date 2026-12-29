@@ -1,0 +1,182 @@
+const SIZE = 9;
+const MAP = [
+  "#########",
+  "#.......#",
+  "#.#...#.#",
+  "#.#.#.#.#",
+  "#...#...#",
+  "###.#.###",
+  "#.......#",
+  "#.......#",
+  "#########"
+];
+
+const START = { x: 1, y: 1 };
+const SHARD_STARTS = [{ x: 7, y: 1 }, { x: 1, y: 7 }, { x: 7, y: 7 }];
+const PORTAL = { x: 4, y: 1 };
+const DIRECTIONS = [
+  { name: "Down", arrow: "↓", x: 0, y: 1 },
+  { name: "Left", arrow: "←", x: -1, y: 0 },
+  { name: "Up", arrow: "↑", x: 0, y: -1 },
+  { name: "Right", arrow: "→", x: 1, y: 0 }
+];
+
+const board = document.querySelector("#game-board");
+const shardCount = document.querySelector("#shard-count");
+const moveCount = document.querySelector("#move-count");
+const gravityLabel = document.querySelector("#gravity-label");
+const gravityArrow = document.querySelector("#gravity-arrow");
+const statusMessage = document.querySelector("#status-message");
+const boardHint = document.querySelector("#board-hint");
+
+let player;
+let shards;
+let gravityIndex;
+let moves;
+let won;
+
+function isWall(x, y) {
+  return x < 0 || y < 0 || x >= SIZE || y >= SIZE || MAP[y][x] === "#";
+}
+
+function collectShard() {
+  const shard = shards.find(item => !item.collected && item.x === player.x && item.y === player.y);
+  if (shard) {
+    shard.collected = true;
+    statusMessage.textContent = "Energy shard secured. Keep going!";
+  }
+}
+
+function settleUnderGravity() {
+  const direction = DIRECTIONS[gravityIndex];
+  while (!isWall(player.x + direction.x, player.y + direction.y)) {
+    player.x += direction.x;
+    player.y += direction.y;
+    collectShard();
+  }
+}
+
+function render() {
+  board.replaceChildren();
+  const shardsCollected = shards.filter(shard => shard.collected).length;
+
+  for (let y = 0; y < SIZE; y += 1) {
+    for (let x = 0; x < SIZE; x += 1) {
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      tile.setAttribute("role", "gridcell");
+
+      if (MAP[y][x] === "#") {
+        tile.classList.add("wall");
+        tile.setAttribute("aria-label", "Wall");
+      } else if (player.x === x && player.y === y) {
+        tile.classList.add("player");
+        tile.setAttribute("aria-label", "You");
+        const icon = document.createElement("span");
+        icon.className = "player-icon";
+        tile.append(icon);
+      } else if (PORTAL.x === x && PORTAL.y === y) {
+        tile.classList.add("portal");
+        if (shardsCollected < SHARD_STARTS.length) tile.classList.add("locked");
+        tile.textContent = "◎";
+        tile.setAttribute("aria-label", shardsCollected === SHARD_STARTS.length ? "Open portal" : "Locked portal");
+      } else {
+        const shard = shards.find(item => item.x === x && item.y === y);
+        if (shard && !shard.collected) {
+          tile.classList.add("shard");
+          tile.textContent = "✦";
+          tile.setAttribute("aria-label", "Energy shard");
+        } else {
+          tile.setAttribute("aria-label", "Empty space");
+        }
+      }
+
+      board.append(tile);
+    }
+  }
+
+  shardCount.innerHTML = `${shardsCollected} <span>/ ${SHARD_STARTS.length}</span>`;
+  moveCount.textContent = String(moves);
+  gravityLabel.textContent = DIRECTIONS[gravityIndex].name;
+  gravityArrow.textContent = DIRECTIONS[gravityIndex].arrow;
+  boardHint.textContent = won ? "SECTOR COMPLETE" : shardsCollected === SHARD_STARTS.length ? "PORTAL UNLOCKED" : "COLLECT THE SHARDS";
+  board.classList.toggle("won", won);
+}
+
+function attemptMove(dx, dy) {
+  if (won) return;
+  const nextX = player.x + dx;
+  const nextY = player.y + dy;
+  if (isWall(nextX, nextY)) return;
+
+  player.x = nextX;
+  player.y = nextY;
+  moves += 1;
+  collectShard();
+  settleUnderGravity();
+  checkWin();
+  render();
+}
+
+function shiftGravity() {
+  if (won) return;
+  gravityIndex = (gravityIndex + 1) % DIRECTIONS.length;
+  moves += 1;
+  statusMessage.textContent = `Gravity shifted ${DIRECTIONS[gravityIndex].name.toLowerCase()}.`;
+  settleUnderGravity();
+  checkWin();
+  render();
+}
+
+function checkWin() {
+  const allCollected = shards.every(shard => shard.collected);
+  if (allCollected && player.x === PORTAL.x && player.y === PORTAL.y) {
+    won = true;
+    statusMessage.textContent = "Sector complete! You found your center of gravity.";
+  } else if (player.x === PORTAL.x && player.y === PORTAL.y && !allCollected) {
+    statusMessage.textContent = "The portal needs all three energy shards.";
+  }
+}
+
+function resetGame() {
+  player = { ...START };
+  shards = SHARD_STARTS.map(shard => ({ ...shard, collected: false }));
+  gravityIndex = 0;
+  moves = 0;
+  won = false;
+  statusMessage.textContent = "Use the arrow keys to move. Press Space to shift gravity.";
+  render();
+}
+
+document.addEventListener("keydown", event => {
+  const key = event.key.toLowerCase();
+  const movement = {
+    arrowup: [0, -1], w: [0, -1],
+    arrowdown: [0, 1], s: [0, 1],
+    arrowleft: [-1, 0], a: [-1, 0],
+    arrowright: [1, 0], d: [1, 0]
+  }[key];
+
+  if (movement) {
+    event.preventDefault();
+    attemptMove(movement[0], movement[1]);
+  } else if (key === " " || key === "spacebar") {
+    event.preventDefault();
+    shiftGravity();
+  } else if (key === "r") {
+    resetGame();
+  }
+});
+
+document.querySelector("#shift-button").addEventListener("click", shiftGravity);
+document.querySelector("#reset-button").addEventListener("click", resetGame);
+document.querySelectorAll("[data-move]").forEach(button => {
+  button.addEventListener("click", () => {
+    const movement = {
+      up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0]
+    }[button.dataset.move];
+    attemptMove(movement[0], movement[1]);
+  });
+});
+
+resetGame();

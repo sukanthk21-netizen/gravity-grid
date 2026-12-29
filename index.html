@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>Gravity Grid</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Gravity Grid home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>GRAVITY<span class="brand-accent">GRID</span></span>
+      </a>
+      <button class="reset-button" id="reset-button" type="button">↻ <span>Restart</span></button>
+    </header>
+
+    <section class="game-layout" aria-label="Gravity Grid game">
+      <div class="game-intro">
+        <p class="eyebrow">A LITTLE SHIFT CHANGES EVERYTHING</p>
+        <h1>Find your<br><span>center of gravity.</span></h1>
+        <p class="intro-copy">Gather all three energy shards, then make your way to the portal. The grid pulls you in the direction of your active gravity.</p>
+
+        <div class="stats" aria-live="polite">
+          <div class="stat-card">
+            <span class="stat-label">ENERGY SHARDS</span>
+            <strong id="shard-count">0 <span>/ 3</span></strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">MOVES</span>
+            <strong id="move-count">0</strong>
+          </div>
+        </div>
+
+        <div class="gravity-card">
+          <div>
+            <span class="stat-label">CURRENT GRAVITY</span>
+            <strong id="gravity-label">Down</strong>
+          </div>
+          <span class="gravity-arrow" id="gravity-arrow" aria-hidden="true">↓</span>
+          <button class="shift-button" id="shift-button" type="button" aria-label="Shift gravity">SHIFT <span>↻</span></button>
+        </div>
+
+        <p class="status-message" id="status-message" role="status">Use the arrow keys to move. Press Space to shift gravity.</p>
+
+        <div class="how-to-play">
+          <h2>HOW TO PLAY</h2>
+          <p><span class="key-hint">↑ ↓ ← →</span> Move one tile</p>
+          <p><span class="key-hint">SPACE</span> Rotate gravity</p>
+          <p>Gravity pulls you until a wall stops you.</p>
+        </div>
+      </div>
+
+      <div class="board-wrap">
+        <div class="board-heading">
+          <span><span class="live-dot"></span> SECTOR 01</span>
+          <span id="board-hint">COLLECT THE SHARDS</span>
+        </div>
+        <div id="game-board" class="game-board" role="grid" aria-label="Game board"></div>
+        <div class="mobile-controls" aria-label="Movement controls">
+          <button type="button" data-move="up" aria-label="Move up">↑</button>
+          <div>
+            <button type="button" data-move="left" aria-label="Move left">←</button>
+            <button type="button" data-move="down" aria-label="Move down">↓</button>
+            <button type="button" data-move="right" aria-label="Move right">→</button>
+          </div>
+        </div>
+        <div class="board-footer">
+          <span><span class="legend-dot player-dot"></span> YOU</span>
+          <span><span class="legend-dot shard-dot"></span> ENERGY</span>
+          <span><span class="legend-dot portal-dot"></span> PORTAL</span>
+        </div>
+      </div>
+    </section>
+    <footer>KEEP MOVING. KEEP SHIFTING.</footer>
+  </main>
+</body>
+</html>
