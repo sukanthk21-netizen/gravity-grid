@@ -23,15 +23,15 @@
 
     <section class="arena-stage" aria-label="Gravity Grid game arena">
       <div class="arena-copy">
-        <p class="eyebrow">LEVEL 01 <span>/</span> TUTORIAL</p>
-        <h1>Learn to<br><span>shift gravity.</span></h1>
-        <p class="intro-copy">A roomy starter maze. Collect all three shards, then reach the portal. Marked lanes are safe; solid blocks are obstacles.</p>
+        <p class="eyebrow" id="level-eyebrow">LEVEL 01 / TUTORIAL</p>
+        <h1><span class="title-line" id="level-title-main">Learn to</span><br><span id="level-title-accent">shift gravity.</span></h1>
+        <p class="intro-copy" id="level-description">A roomy starter maze. Collect all three shards, then reach the portal. Marked lanes are safe; solid blocks are obstacles.</p>
         <p class="status-message" id="status-message" role="status">Step 1: Steer with WASD. Use arrow keys to set gravity.</p>
       </div>
 
       <div class="board-wrap">
         <div class="board-heading">
-          <span><span class="live-dot"></span> LEVEL 01 / 09 × 09</span>
+          <span><span class="live-dot"></span> <span id="level-label">LEVEL 01 / 09 × 09</span></span>
           <span id="board-hint">COLLECT THE SHARDS</span>
         </div>
         <div id="game-board" class="game-board" role="grid" aria-label="Game board"></div>
@@ -83,10 +83,10 @@
     <div class="completion-overlay" id="completion-overlay" role="dialog" aria-modal="true" aria-labelledby="completion-title" hidden>
       <div class="completion-card">
         <span class="completion-star" aria-hidden="true">✦</span>
-        <p class="eyebrow">TUTORIAL CLEARED</p>
+        <p class="eyebrow" id="completion-eyebrow">TUTORIAL CLEARED</p>
         <h2 id="completion-title">Level 01 complete.</h2>
-        <p>You collected every shard and reached the portal.</p>
-        <button class="replay-button" id="replay-button" type="button">Play again <span>↻</span></button>
+        <p id="completion-message">You collected every shard and reached the portal.</p>
+        <button class="replay-button" id="completion-action" type="button">Continue to Level 02 <span>→</span></button>
       </div>
     </div>
 

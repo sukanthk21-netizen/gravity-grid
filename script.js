@@ -1,19 +1,61 @@
 const SIZE = 9;
-const MAP = [
-  "#########",
-  "#+++++++#",
-  "#+.....+#",
-  "#+.##..+#",
-  "#+.....+#",
-  "#+..#..+#",
-  "#+.....+#",
-  "#+++++++#",
-  "#########"
+const LEVELS = [
+  {
+    label: "LEVEL 01 / TUTORIAL",
+    titleMain: "Learn to",
+    titleAccent: "shift gravity.",
+    description: "A roomy starter maze. Collect all three shards, then reach the portal. Marked lanes are safe; solid blocks are obstacles.",
+    startStatus: "Step 1: Steer with WASD. Use arrow keys to set gravity.",
+    completionEyebrow: "TUTORIAL CLEARED",
+    map: [
+      "#########",
+      "#+++++++#",
+      "#+.....+#",
+      "#+.##..+#",
+      "#+.....+#",
+      "#+..#..+#",
+      "#+.....+#",
+      "#+++++++#",
+      "#########"
+    ],
+    start: { x: 1, y: 1 },
+    shards: [{ x: 7, y: 1 }, { x: 1, y: 7 }, { x: 7, y: 7 }],
+    portal: { x: 4, y: 1 },
+    highlightAllPaths: false,
+    isTutorial: true
+  },
+  {
+    label: "LEVEL 02 / GRAVITY MAZE",
+    titleMain: "Master the",
+    titleAccent: "gravity maze.",
+    description: "Four shards are tucked behind narrow passages. Use each gravity direction to thread between the fixed walls and reach the lower portal.",
+    startStatus: "Level 02: Collect four shards. Watch the narrow passages.",
+    completionEyebrow: "MAZE CLEARED",
+    map: [
+      "#########",
+      "#...#...#",
+      "#.#.#.#.#",
+      "#.#...#.#",
+      "#...#...#",
+      "###.#.###",
+      "#.......#",
+      "#.#...#.#",
+      "#########"
+    ],
+    start: { x: 1, y: 1 },
+    shards: [{ x: 3, y: 1 }, { x: 7, y: 1 }, { x: 1, y: 6 }, { x: 7, y: 6 }],
+    portal: { x: 4, y: 7 },
+    highlightAllPaths: true,
+    isTutorial: false
+  }
 ];
 
-const START = { x: 1, y: 1 };
-const SHARD_STARTS = [{ x: 7, y: 1 }, { x: 1, y: 7 }, { x: 7, y: 7 }];
-const PORTAL = { x: 4, y: 1 };
+let currentLevelIndex = 0;
+let currentLevel = LEVELS[currentLevelIndex];
+let MAP = currentLevel.map;
+let START = currentLevel.start;
+let SHARD_STARTS = currentLevel.shards;
+let PORTAL = currentLevel.portal;
 const GRAVITY_DIRECTIONS = [
   { name: "Down", arrow: "↓", x: 0, y: 1 },
   { name: "Left", arrow: "←", x: -1, y: 0 },
@@ -34,7 +76,15 @@ const gravityArrow = document.querySelector("#gravity-arrow");
 const statusMessage = document.querySelector("#status-message");
 const boardHint = document.querySelector("#board-hint");
 const completionOverlay = document.querySelector("#completion-overlay");
-const replayButton = document.querySelector("#replay-button");
+const completionAction = document.querySelector("#completion-action");
+const levelEyebrow = document.querySelector("#level-eyebrow");
+const levelTitleMain = document.querySelector("#level-title-main");
+const levelTitleAccent = document.querySelector("#level-title-accent");
+const levelDescription = document.querySelector("#level-description");
+const levelLabel = document.querySelector("#level-label");
+const completionEyebrow = document.querySelector("#completion-eyebrow");
+const completionTitle = document.querySelector("#completion-title");
+const completionMessage = document.querySelector("#completion-message");
 
 let player;
 let velocity;
@@ -80,11 +130,18 @@ function collectShards() {
   }
   if (collectedAny) {
     const collectedCount = shards.filter(shard => shard.collected).length;
-    statusMessage.textContent = collectedCount === SHARD_STARTS.length
-      ? "Step 3: All shards found. Reach the portal at the top."
-      : collectedCount === 1
-        ? "Step 2: Use the arrow keys to redirect gravity around obstacles."
-        : "Great! One shard left. Follow the marked paths.";
+    if (currentLevel.isTutorial) {
+      statusMessage.textContent = collectedCount === SHARD_STARTS.length
+        ? "Step 3: All shards found. Reach the portal at the top."
+        : collectedCount === 1
+          ? "Step 2: Use the arrow keys to redirect gravity around obstacles."
+          : "Great! One shard left. Follow the marked paths.";
+    } else {
+      const shardsRemaining = SHARD_STARTS.length - collectedCount;
+      statusMessage.textContent = shardsRemaining === 0
+        ? "All shards found. Navigate to the portal in the lower center."
+        : `Shard collected. ${shardsRemaining} remain in the maze.`;
+    }
   }
   return collectedAny;
 }
@@ -119,7 +176,8 @@ function render() {
       tile.setAttribute("role", "gridcell");
       if (START.x === x && START.y === y) tile.classList.add("spawn-point");
 
-      if (MAP[y][x] === "+") tile.classList.add("path");
+      const isPath = MAP[y][x] === "+" || (currentLevel.highlightAllPaths && MAP[y][x] !== "#");
+      if (isPath) tile.classList.add("path");
 
       if (MAP[y][x] === "#") {
         tile.classList.add("wall");
@@ -140,7 +198,7 @@ function render() {
           tile.textContent = "✦";
           tile.setAttribute("aria-label", "Energy shard");
         } else {
-          tile.setAttribute("aria-label", MAP[y][x] === "+" ? "Puzzle path" : "Open arena");
+          tile.setAttribute("aria-label", isPath ? "Puzzle path" : "Open arena");
         }
       }
 
@@ -174,13 +232,20 @@ function checkWin() {
     won = true;
     velocity.x = 0;
     velocity.y = 0;
-    statusMessage.textContent = "Goal reached! Sector complete.";
+    statusMessage.textContent = `Level ${String(currentLevelIndex + 1).padStart(2, "0")} complete!`;
+    completionEyebrow.textContent = currentLevel.completionEyebrow;
+    completionTitle.textContent = `Level ${String(currentLevelIndex + 1).padStart(2, "0")} complete.`;
+    completionMessage.textContent = "You collected every shard and reached the portal.";
+    const hasNextLevel = currentLevelIndex + 1 < LEVELS.length;
+    completionAction.innerHTML = hasNextLevel
+      ? `Continue to Level ${String(currentLevelIndex + 2).padStart(2, "0")} <span>→</span>`
+      : `Replay Level ${String(currentLevelIndex + 1).padStart(2, "0")} <span>↻</span>`;
     completionOverlay.hidden = false;
-    replayButton.focus();
+    completionAction.focus();
     return true;
   }
   if (!allCollected && distanceToPortal <= BALL_RADIUS + 0.15) {
-    statusMessage.textContent = "The portal is locked. Collect all three shards first.";
+    statusMessage.textContent = `The portal is locked. Collect all ${SHARD_STARTS.length} shards first.`;
   }
   return false;
 }
@@ -258,7 +323,19 @@ function animate(timestamp) {
   window.requestAnimationFrame(animate);
 }
 
-function resetGame() {
+function loadLevel(levelIndex) {
+  currentLevelIndex = levelIndex;
+  currentLevel = LEVELS[currentLevelIndex];
+  MAP = currentLevel.map;
+  START = currentLevel.start;
+  SHARD_STARTS = currentLevel.shards;
+  PORTAL = currentLevel.portal;
+  document.title = `Gravity Grid — Level ${String(currentLevelIndex + 1).padStart(2, "0")}`;
+  levelEyebrow.textContent = currentLevel.label;
+  levelTitleMain.textContent = currentLevel.titleMain;
+  levelTitleAccent.textContent = currentLevel.titleAccent;
+  levelDescription.textContent = currentLevel.description;
+  levelLabel.textContent = `${currentLevel.label.split(" / ")[0]} / 09 × 09`;
   player = { ...START };
   velocity = { x: 0, y: 0 };
   heldInputs.clear();
@@ -267,8 +344,12 @@ function resetGame() {
   moves = 0;
   won = false;
   completionOverlay.hidden = true;
-  statusMessage.textContent = "Step 1: Steer with WASD. Use arrow keys to set gravity.";
+  statusMessage.textContent = currentLevel.startStatus;
   render();
+}
+
+function resetGame() {
+  loadLevel(currentLevelIndex);
 }
 
 document.addEventListener("keydown", event => {
@@ -298,7 +379,10 @@ window.addEventListener("blur", () => heldInputs.clear());
 
 document.querySelector("#shift-button").addEventListener("click", cycleGravity);
 document.querySelector("#reset-button").addEventListener("click", resetGame);
-replayButton.addEventListener("click", resetGame);
+completionAction.addEventListener("click", () => {
+  if (currentLevelIndex + 1 < LEVELS.length) loadLevel(currentLevelIndex + 1);
+  else resetGame();
+});
 document.querySelectorAll("[data-move]").forEach(button => {
   const input = button.dataset.move;
   const startInput = event => {
@@ -321,6 +405,6 @@ document.querySelectorAll("[data-move]").forEach(button => {
 });
 
 heldInputs = new Set();
-resetGame();
+loadLevel(currentLevelIndex);
 window.requestAnimationFrame(animate);
 window.addEventListener("resize", updateBallPosition);
