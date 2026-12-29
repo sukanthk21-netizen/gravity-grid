@@ -20,6 +20,7 @@ const LEVELS = [
     ],
     start: { x: 1, y: 1 },
     shards: [{ x: 7, y: 1 }, { x: 1, y: 7 }, { x: 7, y: 7 }],
+    hazards: [],
     portal: { x: 4, y: 1 },
     highlightAllPaths: false,
     isTutorial: true
@@ -44,6 +45,7 @@ const LEVELS = [
     ],
     start: { x: 1, y: 1 },
     shards: [{ x: 3, y: 1 }, { x: 7, y: 1 }, { x: 1, y: 6 }, { x: 7, y: 6 }],
+    hazards: [{ x: 4, y: 3 }],
     portal: { x: 4, y: 7 },
     highlightAllPaths: true,
     isTutorial: false
@@ -55,6 +57,7 @@ let currentLevel = LEVELS[currentLevelIndex];
 let MAP = currentLevel.map;
 let START = currentLevel.start;
 let SHARD_STARTS = currentLevel.shards;
+let HAZARDS = currentLevel.hazards;
 let PORTAL = currentLevel.portal;
 const GRAVITY_DIRECTIONS = [
   { name: "Down", arrow: "↓", x: 0, y: 1 },
@@ -63,6 +66,7 @@ const GRAVITY_DIRECTIONS = [
   { name: "Right", arrow: "→", x: 1, y: 0 }
 ];
 const BALL_RADIUS = 0.28;
+const HAZARD_RADIUS = 0.22;
 const GRAVITY_ACCELERATION = 8;
 const STEERING_ACCELERATION = 18;
 const MAX_SPEED = 3.2;
@@ -93,6 +97,7 @@ let shards;
 let gravityIndex;
 let moves;
 let won;
+let lost;
 let previousFrameTime;
 
 function isWall(x, y) {
@@ -191,6 +196,10 @@ function render() {
         tile.setAttribute("aria-label", shardsCollected === SHARD_STARTS.length
           ? "Goal: open portal"
           : "Locked goal: collect all energy shards to open the portal");
+      } else if (HAZARDS.some(hazard => hazard.x === x && hazard.y === y)) {
+        tile.classList.add("hazard");
+        tile.textContent = "✹";
+        tile.setAttribute("aria-label", "Hazard. Touching it ends the level.");
       } else {
         const shard = shards.find(item => item.x === x && item.y === y);
         if (shard && !shard.collected) {
@@ -216,16 +225,40 @@ function render() {
   moveCount.textContent = String(moves);
   gravityLabel.textContent = GRAVITY_DIRECTIONS[gravityIndex].name;
   gravityArrow.textContent = GRAVITY_DIRECTIONS[gravityIndex].arrow;
-  boardHint.textContent = won
-    ? "LEVEL COMPLETE"
+  boardHint.textContent = lost
+    ? "HAZARD HIT — RUN OVER"
+    : won
+      ? "LEVEL COMPLETE"
     : shardsCollected === SHARD_STARTS.length
       ? "PORTAL OPEN — REACH IT"
       : `${shardsCollected} / ${SHARD_STARTS.length} SHARDS`;
   board.classList.toggle("won", won);
+  board.classList.toggle("lost", lost);
   updateBallPosition();
 }
 
+function hitHazard() {
+  if (won || lost) return false;
+  const touchingHazard = HAZARDS.some(hazard => (
+    Math.hypot(player.x - hazard.x, player.y - hazard.y) <= BALL_RADIUS + HAZARD_RADIUS
+  ));
+  if (!touchingHazard) return false;
+
+  lost = true;
+  velocity.x = 0;
+  velocity.y = 0;
+  statusMessage.textContent = "Hazard hit! Restart the level and try another route.";
+  completionEyebrow.textContent = "HAZARD HIT";
+  completionTitle.textContent = `Level ${String(currentLevelIndex + 1).padStart(2, "0")} failed.`;
+  completionMessage.textContent = "Your ball touched a hazard. Restart and find a safer path.";
+  completionAction.innerHTML = `Retry Level ${String(currentLevelIndex + 1).padStart(2, "0")} <span>↻</span>`;
+  completionOverlay.hidden = false;
+  completionAction.focus();
+  return true;
+}
+
 function checkWin() {
+  if (lost || won) return false;
   const allCollected = shards.every(shard => shard.collected);
   const distanceToPortal = Math.hypot(player.x - PORTAL.x, player.y - PORTAL.y);
   if (allCollected && distanceToPortal <= BALL_RADIUS + 0.15) {
@@ -251,7 +284,7 @@ function checkWin() {
 }
 
 function setGravity(directionIndex) {
-  if (won) return;
+  if (won || lost) return;
   if (gravityIndex === directionIndex) return;
   gravityIndex = directionIndex;
   moves += 1;
@@ -278,7 +311,7 @@ function getSteeringInput() {
 }
 
 function updatePhysics(deltaTime) {
-  if (won) return;
+  if (won || lost) return;
 
   const gravity = GRAVITY_DIRECTIONS[gravityIndex];
   const input = getSteeringInput();
@@ -308,6 +341,10 @@ function updatePhysics(deltaTime) {
     else player.y = nextY;
 
     collected = collectShards() || collected;
+    if (hitHazard()) {
+      render();
+      return;
+    }
   }
 
   const completed = checkWin();
@@ -329,6 +366,7 @@ function loadLevel(levelIndex) {
   MAP = currentLevel.map;
   START = currentLevel.start;
   SHARD_STARTS = currentLevel.shards;
+  HAZARDS = currentLevel.hazards;
   PORTAL = currentLevel.portal;
   document.title = `Gravity Grid — Level ${String(currentLevelIndex + 1).padStart(2, "0")}`;
   levelEyebrow.textContent = currentLevel.label;
@@ -343,6 +381,7 @@ function loadLevel(levelIndex) {
   gravityIndex = 0;
   moves = 0;
   won = false;
+  lost = false;
   completionOverlay.hidden = true;
   statusMessage.textContent = currentLevel.startStatus;
   render();
@@ -354,7 +393,7 @@ function resetGame() {
 
 document.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
-  if (won && key !== "r") return;
+  if ((won || lost) && key !== "r") return;
   const gravityKeys = { arrowdown: 0, arrowleft: 1, arrowup: 2, arrowright: 3 };
 
   if (Object.prototype.hasOwnProperty.call(gravityKeys, key)) {
@@ -380,7 +419,8 @@ window.addEventListener("blur", () => heldInputs.clear());
 document.querySelector("#shift-button").addEventListener("click", cycleGravity);
 document.querySelector("#reset-button").addEventListener("click", resetGame);
 completionAction.addEventListener("click", () => {
-  if (currentLevelIndex + 1 < LEVELS.length) loadLevel(currentLevelIndex + 1);
+  if (lost) resetGame();
+  else if (currentLevelIndex + 1 < LEVELS.length) loadLevel(currentLevelIndex + 1);
   else resetGame();
 });
 document.querySelectorAll("[data-move]").forEach(button => {

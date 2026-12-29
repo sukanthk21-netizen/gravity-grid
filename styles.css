@@ -192,6 +192,18 @@ h1 span { color: var(--purple); }
     linear-gradient(90deg, transparent 48%, rgba(102, 230, 219, .1) 49%, rgba(102, 230, 219, .1) 51%, transparent 52%),
     linear-gradient(0deg, transparent 48%, rgba(102, 230, 219, .1) 49%, rgba(102, 230, 219, .1) 51%, transparent 52%);
 }
+.tile.hazard {
+  border-color: #ba5263;
+  background: radial-gradient(circle, rgba(255, 93, 110, .28), #291722 72%);
+  color: #ff7b88;
+  font-size: clamp(14px, 2.2vw, 22px);
+  text-shadow: 0 0 10px rgba(255, 93, 110, .9);
+  box-shadow: inset 0 0 10px rgba(255, 93, 110, .16), 0 0 9px rgba(255, 93, 110, .12);
+  animation: hazard-pulse 1.8s ease-in-out infinite;
+}
+@keyframes hazard-pulse {
+  50% { color: #ffd2d7; box-shadow: inset 0 0 17px rgba(255, 93, 110, .3), 0 0 16px rgba(255, 93, 110, .3); }
+}
 .tile.spawn-point { outline: 1px dashed rgba(102, 230, 219, .38); outline-offset: -4px; }
 .tile.player { border-color: #438c8e; background: #16353d; box-shadow: 0 0 15px rgba(72, 218, 210, .25), inset 0 0 12px rgba(87, 231, 220, .16); }
 .player-icon {
@@ -274,13 +286,15 @@ h1 span { color: var(--purple); }
   50% { box-shadow: inset 0 0 17px rgba(169, 134, 255, .36), 0 0 18px rgba(169, 134, 255, .3); }
 }
 .game-board.won .player-ball { border-color: #b4ffd8; background: radial-gradient(circle at 34% 28%, #e1fffc 0 5%, #90ffc3 16%, #43d596 48%, #087659 82%); }
+.game-board.lost .player-ball { border-color: #ffc0c7; background: radial-gradient(circle at 34% 28%, #fff0f2 0 5%, #ff9aa6 16%, #ec596c 48%, #792839 82%); box-shadow: 0 0 15px rgba(255, 93, 110, .8); }
 
-.board-footer { display: flex; justify-content: center; gap: clamp(13px, 2.8vw, 25px); margin: 12px 0 1px; color: #8993aa; font-size: 8px; }
+.board-footer { display: flex; justify-content: center; gap: clamp(10px, 2vw, 20px); margin: 12px 0 1px; color: #8993aa; font-size: 8px; }
 .legend-dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; vertical-align: 0; }
 .player-dot { background: var(--cyan); }.shard-dot { background: #f6d578; }.portal-dot { background: var(--purple); box-shadow: 0 0 7px rgba(169, 134, 255, .7); }
 .spawn-dot { border: 1px dashed var(--cyan); border-radius: 1px; }
 .path-dot { border: 1px solid rgba(102, 230, 219, .75); background: rgba(102, 230, 219, .15); }
 .obstacle-dot { border-radius: 1px; background: #506180; }
+.hazard-dot { background: #ff6678; box-shadow: 0 0 7px rgba(255, 93, 110, .7); }
 .mobile-controls { display: none; }
 
 .arena-hud { align-self: center; display: grid; gap: 9px; }
