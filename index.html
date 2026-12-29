@@ -101,13 +101,14 @@
 
     <div class="completion-overlay" id="completion-overlay" role="dialog" aria-modal="true" aria-labelledby="completion-title" hidden>
       <div class="completion-card">
-        <span class="completion-star" aria-hidden="true">✦</span>
+        <span class="completion-star" id="completion-icon" aria-hidden="true">✦</span>
         <p class="eyebrow" id="completion-eyebrow">TUTORIAL CLEARED</p>
         <h2 id="completion-title">Level 01 complete.</h2>
         <p id="completion-message">You collected every shard and reached the portal.</p>
         <p class="completion-score" id="completion-score">Complete a level to earn 1,000 points.</p>
         <div class="completion-actions">
           <button class="replay-button" id="completion-action" type="button">Continue to Level 02 <span>→</span></button>
+          <button class="replay-level-button" id="completion-replay-button" type="button" hidden>Replay Level 01 ↻</button>
           <button class="restart-run-button" id="completion-restart-button" type="button">Restart Run ↻</button>
         </div>
       </div>

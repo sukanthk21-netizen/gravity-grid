@@ -356,6 +356,10 @@ footer span:first-child { color: #7b86a0; }
   backdrop-filter: blur(7px);
 }
 .completion-overlay[hidden] { display: none; }
+.completion-overlay.won .completion-card { border-color: rgba(102, 230, 219, .62); box-shadow: 0 24px 90px rgba(0, 0, 0, .55), 0 0 45px rgba(102, 230, 219, .15); }
+.completion-overlay.won .completion-star { color: #8dffd4; text-shadow: 0 0 18px rgba(102, 230, 219, .65); }
+.completion-overlay.lost .completion-card { border-color: rgba(255, 123, 136, .62); box-shadow: 0 24px 90px rgba(0, 0, 0, .55), 0 0 45px rgba(255, 93, 110, .15); }
+.completion-overlay.lost .completion-star { color: #ff7b88; text-shadow: 0 0 18px rgba(255, 93, 110, .65); }
 .completion-card {
   width: min(390px, 100%);
   padding: 30px;
@@ -381,6 +385,15 @@ footer span:first-child { color: #7b86a0; }
 }
 .replay-button:hover { border-color: var(--cyan); background: rgba(41, 103, 107, .34); }
 .replay-button span { margin-left: 8px; color: var(--cyan); }
+.replay-level-button {
+  padding: 11px 14px;
+  border: 1px solid rgba(169, 134, 255, .48);
+  border-radius: 7px;
+  background: rgba(47, 37, 73, .4);
+  color: #e6dcff;
+  cursor: pointer;
+}
+.replay-level-button:hover { border-color: var(--purple); background: rgba(47, 37, 73, .65); }
 .restart-run-button {
   padding: 11px 14px;
   border: 1px solid #303a53;

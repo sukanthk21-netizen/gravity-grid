@@ -86,6 +86,7 @@ const statusMessage = document.querySelector("#status-message");
 const boardHint = document.querySelector("#board-hint");
 const completionOverlay = document.querySelector("#completion-overlay");
 const completionAction = document.querySelector("#completion-action");
+const completionReplayButton = document.querySelector("#completion-replay-button");
 const completionRestartButton = document.querySelector("#completion-restart-button");
 const levelEyebrow = document.querySelector("#level-eyebrow");
 const levelTitleMain = document.querySelector("#level-title-main");
@@ -95,6 +96,7 @@ const levelLabel = document.querySelector("#level-label");
 const completionEyebrow = document.querySelector("#completion-eyebrow");
 const completionTitle = document.querySelector("#completion-title");
 const completionMessage = document.querySelector("#completion-message");
+const completionIcon = document.querySelector("#completion-icon");
 const completionScore = document.querySelector("#completion-score");
 const scoreValue = document.querySelector("#score-value");
 const timerValue = document.querySelector("#timer-value");
@@ -292,6 +294,13 @@ function moveHazards(deltaTime) {
   }
 }
 
+function showCompletion(outcome) {
+  completionOverlay.classList.toggle("won", outcome === "won");
+  completionOverlay.classList.toggle("lost", outcome === "lost");
+  completionOverlay.hidden = false;
+  (completionAction.hidden ? completionReplayButton : completionAction).focus();
+}
+
 function hitHazard() {
   if (won || lost) return false;
   const touchingHazard = HAZARDS.some(hazard => (
@@ -304,12 +313,14 @@ function hitHazard() {
   velocity.y = 0;
   statusMessage.textContent = "Hazard hit! Restart the level and try another route.";
   completionEyebrow.textContent = "HAZARD HIT";
+  completionIcon.textContent = "×";
   completionTitle.textContent = `Level ${String(currentLevelIndex + 1).padStart(2, "0")} failed.`;
   completionMessage.textContent = "Your ball touched a hazard. Restart and find a safer path.";
   completionScore.textContent = `No points this time · Total score: ${score.toLocaleString()}`;
-  completionAction.innerHTML = `Retry Level ${String(currentLevelIndex + 1).padStart(2, "0")} <span>↻</span>`;
-  completionOverlay.hidden = false;
-  completionAction.focus();
+  completionAction.hidden = true;
+  completionReplayButton.hidden = false;
+  completionReplayButton.textContent = `Replay Level ${String(currentLevelIndex + 1).padStart(2, "0")} ↻`;
+  showCompletion("lost");
   return true;
 }
 
@@ -319,12 +330,14 @@ function timeOut() {
   velocity.y = 0;
   statusMessage.textContent = "Time's up! Restart the level and try again.";
   completionEyebrow.textContent = "TIME UP";
+  completionIcon.textContent = "×";
   completionTitle.textContent = `Level ${String(currentLevelIndex + 1).padStart(2, "0")} failed.`;
   completionMessage.textContent = "The countdown reached zero. Retry this level to try again.";
   completionScore.textContent = `No points this time · Total score: ${score.toLocaleString()}`;
-  completionAction.innerHTML = `Retry Level ${String(currentLevelIndex + 1).padStart(2, "0")} <span>↻</span>`;
-  completionOverlay.hidden = false;
-  completionAction.focus();
+  completionAction.hidden = true;
+  completionReplayButton.hidden = false;
+  completionReplayButton.textContent = `Replay Level ${String(currentLevelIndex + 1).padStart(2, "0")} ↻`;
+  showCompletion("lost");
 }
 
 function checkWin() {
@@ -342,17 +355,20 @@ function checkWin() {
     }
     statusMessage.textContent = `Level ${String(currentLevelIndex + 1).padStart(2, "0")} complete!`;
     completionEyebrow.textContent = currentLevel.completionEyebrow;
+    completionIcon.textContent = "✓";
     completionTitle.textContent = `Level ${String(currentLevelIndex + 1).padStart(2, "0")} complete.`;
     completionMessage.textContent = "You collected every shard and reached the portal.";
     completionScore.textContent = earnedBonus
       ? `+${LEVEL_COMPLETION_SCORE.toLocaleString()} points · Total score: ${score.toLocaleString()}`
       : `Level bonus already earned · Total score: ${score.toLocaleString()}`;
     const hasNextLevel = currentLevelIndex + 1 < LEVELS.length;
-    completionAction.innerHTML = hasNextLevel
-      ? `Continue to Level ${String(currentLevelIndex + 2).padStart(2, "0")} <span>→</span>`
-      : `Replay Level ${String(currentLevelIndex + 1).padStart(2, "0")} <span>↻</span>`;
-    completionOverlay.hidden = false;
-    completionAction.focus();
+    completionAction.hidden = !hasNextLevel;
+    if (hasNextLevel) {
+      completionAction.innerHTML = `Continue to Level ${String(currentLevelIndex + 2).padStart(2, "0")} <span>→</span>`;
+    }
+    completionReplayButton.hidden = false;
+    completionReplayButton.textContent = `Replay Level ${String(currentLevelIndex + 1).padStart(2, "0")} ↻`;
+    showCompletion("won");
     return true;
   }
   if (!allCollected && distanceToPortal <= BALL_RADIUS + 0.15) {
@@ -474,6 +490,9 @@ function loadLevel(levelIndex) {
   timeRemaining = LEVEL_TIME_LIMIT;
   won = false;
   lost = false;
+  completionOverlay.classList.remove("won", "lost");
+  completionAction.hidden = false;
+  completionReplayButton.hidden = true;
   completionOverlay.hidden = true;
   statusMessage.textContent = currentLevel.startStatus;
   render();
@@ -517,11 +536,8 @@ window.addEventListener("blur", () => heldInputs.clear());
 document.querySelector("#shift-button").addEventListener("click", cycleGravity);
 document.querySelector("#reset-button").addEventListener("click", restartRun);
 completionRestartButton.addEventListener("click", restartRun);
-completionAction.addEventListener("click", () => {
-  if (lost) resetGame();
-  else if (currentLevelIndex + 1 < LEVELS.length) loadLevel(currentLevelIndex + 1);
-  else resetGame();
-});
+completionAction.addEventListener("click", () => loadLevel(currentLevelIndex + 1));
+completionReplayButton.addEventListener("click", resetGame);
 document.querySelectorAll("[data-move]").forEach(button => {
   const input = button.dataset.move;
   const startInput = event => {
