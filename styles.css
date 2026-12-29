@@ -298,8 +298,19 @@ h1 span { color: var(--purple); }
 .gravity-arrow { color: var(--cyan); font-size: 23px; margin-right: auto; }
 .shift-button { padding: 8px; color: #d7dded; font-size: 9px; letter-spacing: .06em; }
 .shift-button span { margin-left: 2px; color: var(--cyan); font-size: 12px; }
-.control-hint { margin: 5px 0 0; color: #69748c; font-size: 8px; line-height: 2; }
-.control-hint span { color: #adb7cd; }
+.control-hint {
+  display: grid;
+  gap: 7px;
+  margin: 5px 0 0;
+  padding: 11px;
+  border: 1px solid rgba(67, 82, 112, .48);
+  border-radius: 8px;
+  background: rgba(15, 21, 35, .76);
+}
+.control-hint h2 { margin: 0 0 2px; color: #8d99b2; font-family: "DM Mono", Consolas, monospace; font-size: 8px; font-weight: 400; letter-spacing: .1em; }
+.control-hint p { display: flex; align-items: center; gap: 8px; margin: 0; color: #a7b1c8; font-size: 9px; }
+.control-hint kbd { min-width: 59px; padding: 4px 5px; border: 1px solid #303a53; border-radius: 4px; background: #101725; color: #dce5f8; font-family: "DM Mono", Consolas, monospace; font-size: 8px; text-align: center; }
+.control-hint .gravity-explanation { display: block; padding-top: 6px; border-top: 1px solid rgba(135, 151, 190, .12); color: #77839d; font-size: 8px; line-height: 1.5; }
 
 footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(135, 151, 190, .12); color: #59647b; font-size: 8px; }
 footer span:first-child { color: #7b86a0; }
@@ -325,7 +336,10 @@ footer span:first-child { color: #7b86a0; }
   .hud-card { min-height: 55px; padding: 9px 10px; }
   .hud-card strong { margin-top: 4px; font-size: 16px; }
   .gravity-card { min-height: 55px; }
-  .control-hint { display: none; }
+  .control-hint { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .control-hint h2, .control-hint .gravity-explanation { grid-column: 1 / -1; }
+  .control-hint p { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .control-hint kbd { min-width: 0; }
   .mobile-controls { display: flex; flex-direction: column; align-items: center; gap: 5px; padding-top: 10px; }
   .mobile-controls div { display: flex; gap: 5px; }
   .mobile-controls button { width: 38px; height: 32px; border: 1px solid #303a53; border-radius: 6px; background: #151d2e; color: #dfe7fa; font-size: 17px; touch-action: none; user-select: none; }
@@ -350,6 +364,8 @@ footer span:first-child { color: #7b86a0; }
   .gravity-card strong { font-size: 11px; }
   .gravity-arrow { font-size: 18px; }
   .shift-button { padding: 7px 5px; font-size: 8px; }
+  .control-hint { padding: 8px; }
+  .control-hint p { font-size: 8px; }
   .board-footer { gap: 12px; margin-top: 9px; font-size: 7px; }
   footer { font-size: 7px; }
 }
