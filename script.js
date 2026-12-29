@@ -2,12 +2,12 @@ const SIZE = 9;
 const MAP = [
   "#########",
   "#+++++++#",
-  "#+#+++#+#",
-  "#+#+#+#+#",
-  "#+++#+++#",
-  "###+#+###",
+  "#+.....+#",
+  "#+.##..+#",
+  "#+.....+#",
+  "#+..#..+#",
+  "#+.....+#",
   "#+++++++#",
-  "#.......#",
   "#########"
 ];
 
@@ -74,8 +74,15 @@ function collectShards() {
     if (distance <= BALL_RADIUS + 0.13) {
       shard.collected = true;
       collectedAny = true;
-      statusMessage.textContent = "Energy shard secured. Keep going!";
     }
+  }
+  if (collectedAny) {
+    const collectedCount = shards.filter(shard => shard.collected).length;
+    statusMessage.textContent = collectedCount === SHARD_STARTS.length
+      ? "Step 3: All shards found. Reach the portal at the top."
+      : collectedCount === 1
+        ? "Step 2: Use the arrow keys to redirect gravity around obstacles."
+        : "Great! One shard left. Follow the marked paths.";
   }
   return collectedAny;
 }
@@ -149,7 +156,11 @@ function render() {
   moveCount.textContent = String(moves);
   gravityLabel.textContent = GRAVITY_DIRECTIONS[gravityIndex].name;
   gravityArrow.textContent = GRAVITY_DIRECTIONS[gravityIndex].arrow;
-  boardHint.textContent = won ? "GOAL REACHED" : shardsCollected === SHARD_STARTS.length ? "GOAL OPEN — REACH PORTAL" : "GOAL: COLLECT 3 SHARDS";
+  boardHint.textContent = won
+    ? "LEVEL COMPLETE"
+    : shardsCollected === SHARD_STARTS.length
+      ? "PORTAL OPEN — REACH IT"
+      : `${shardsCollected} / ${SHARD_STARTS.length} SHARDS`;
   board.classList.toggle("won", won);
   updateBallPosition();
 }
@@ -165,7 +176,7 @@ function checkWin() {
     return true;
   }
   if (!allCollected && distanceToPortal <= BALL_RADIUS + 0.15) {
-    statusMessage.textContent = "The portal needs all three energy shards.";
+    statusMessage.textContent = "The portal is locked. Collect all three shards first.";
   }
   return false;
 }
@@ -251,7 +262,7 @@ function resetGame() {
   gravityIndex = 0;
   moves = 0;
   won = false;
-  statusMessage.textContent = "Use WASD to steer, arrow keys to set gravity, and Space to cycle.";
+  statusMessage.textContent = "Step 1: Steer with WASD. Use arrow keys to set gravity.";
   render();
 }
 
