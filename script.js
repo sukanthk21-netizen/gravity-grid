@@ -65,13 +65,14 @@ function render() {
       const tile = document.createElement("div");
       tile.className = "tile";
       tile.setAttribute("role", "gridcell");
+      if (START.x === x && START.y === y) tile.classList.add("spawn-point");
 
       if (MAP[y][x] === "#") {
         tile.classList.add("wall");
         tile.setAttribute("aria-label", "Wall");
       } else if (player.x === x && player.y === y) {
         tile.classList.add("player");
-        tile.setAttribute("aria-label", "You");
+        tile.setAttribute("aria-label", START.x === x && START.y === y ? "Player ball at starting position" : "Player ball");
         const icon = document.createElement("span");
         icon.className = "player-icon";
         tile.append(icon);
